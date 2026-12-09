@@ -19,6 +19,7 @@ Quem é quem no setor: onde fica cada usina, quanto etanol ela consegue produzir
 | **Finanças** | Receita, EBITDA calculado, lucro e dívida líquida ÷ EBITDA de quem publica na CVM |
 | **Dinheiro** | BNDES para o setor por ano, maiores tomadores, todas as operações (com custo e prazo) e títulos no mercado (debêntures, CRA) |
 | **Exportação** | Cidades com usina que mais exportam açúcar/etanol, quem exportou e quem não exportou, 2019 até hoje |
+| **Reforma** | Linha do tempo da reforma tributária (2026–2033), o que muda para as usinas e um simulador: com a fatia do imposto da gasolina que o etanol vai pagar (40% a 90%, como manda a lei), o etanol continua abaixo dos 70% em cada estado? Mais quem depende mais do hidratado |
 | **Evolução** | Capacidade cana × milho desde 2018, número de usinas, produção e matéria-prima por estado |
 
 Também tem tour guiado, botão **?** em cada quadro, central de ajuda com glossário, modo TV e tema escuro.
@@ -30,6 +31,7 @@ Também tem tour guiado, botão **?** em cada quadro, central de ajuda com gloss
 ![Dinheiro](prints/dinheiro.png)
 ![Finanças](prints/financas.png)
 ![Evolução](prints/evolucao.png)
+![Reforma](prints/reforma.png)
 
 ## Fontes
 
@@ -42,6 +44,7 @@ Também tem tour guiado, botão **?** em cada quadro, central de ajuda com gloss
 | **BNDES** — dados abertos | Operações de financiamento não automáticas, com CNPJ |
 | **MAPA — SAPCANA** | Cadastro das usinas: tipo de produção (mista, etanol, açúcar) e as usinas que **só fazem açúcar**, que não estão na ANP. O site pede código de imagem, então o arquivo é baixado à mão e colocado em `dados/mapa/` (o coletor usa o mais recente) |
 | **Receita Federal** (via BrasilAPI) | Capital social, abertura e sede da matriz |
+| **ANP** — preços nos postos | Preço médio mensal do etanol hidratado e da gasolina comum por estado (simulador da reforma) |
 | **IBGE** (lista kelvins/municipios-brasileiros) | Coordenadas das cidades |
 
 ## Limites (importante)

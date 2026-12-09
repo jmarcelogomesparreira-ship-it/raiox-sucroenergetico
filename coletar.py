@@ -234,6 +234,39 @@ def mapa():
     return df
 
 
+# ------------------------------------------------------------------ PREÇOS NOS POSTOS (ANP)
+ANP_PRECOS = ("https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/"
+              "precos-revenda-e-de-distribuicao-combustiveis/shlp/mensal/")
+UF_NOME = {norm(k): v for k, v in UFS.items()}
+
+
+def precos():
+    """Preço médio de revenda do etanol hidratado e da gasolina comum por estado (R$/l), últimos 36 meses.
+    Se a planilha da ANP falhar, usa a do painel Câmbio Doce (mesma fonte, já tratada)."""
+    out = {}
+    try:
+        for arq, uf_fixa in (("mensal-estados-desde-jan2013.xlsx", None), ("mensal-brasil-desde-jan2013.xlsx", "BR")):
+            b = pd.read_excel(io.BytesIO(baixar("anp_" + arq, ANP_PRECOS + arq, timeout=300)), header=None)
+            lin = next(i for i in range(40) if (b.iloc[i].fillna("").astype(str).str.strip().str.upper() == "PRODUTO").any())
+            d = b.iloc[lin + 1:].copy(); d.columns = [str(c).strip() for c in b.iloc[lin]]
+            d = d[d["PRODUTO"].astype(str).str.upper().isin(["ETANOL HIDRATADO", "GASOLINA COMUM"])]
+            d["mes"] = pd.to_datetime(d["MÊS"]).dt.strftime("%Y-%m")
+            d["preco"] = pd.to_numeric(d["PREÇO MÉDIO REVENDA"], errors="coerce")
+            d["uf"] = uf_fixa or d["ESTADO"].map(lambda x: UF_NOME.get(norm(x)))
+            for (uf, mes), g in d.dropna(subset=["uf", "preco"]).groupby(["uf", "mes"]):
+                v = dict(zip(g["PRODUTO"].str.upper(), g["preco"]))
+                out.setdefault(uf, {})[mes] = [round(v.get("ETANOL HIDRATADO", float("nan")), 3), round(v.get("GASOLINA COMUM", float("nan")), 3)]
+        fonte = "ANP"
+    except Exception as e:
+        print("  preços ANP:", e, "→ usando o Câmbio Doce")
+        j = json.loads(baixar("cambio_doce.json", "https://raw.githubusercontent.com/jmarcelogomesparreira-ship-it/dolar-acucar-etanol/main/dados/dados.json"))
+        out = j["anp"]["mensal"]; fonte = "ANP (via Câmbio Doce)"
+    meses = sorted({m for v in out.values() for m in v})[-36:]
+    out = {uf: {m: v[m] for m in meses if m in v} for uf, v in out.items()}
+    print(f"  preços: {len(out)} UFs, até {meses[-1]} ({fonte})")
+    return {"fonte": fonte, "meses": meses, "uf": out}
+
+
 # ------------------------------------------------------------------ MUNICÍPIOS
 def municipios():
     b = baixar("municipios.csv", "https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/csv/municipios.csv")
@@ -598,6 +631,11 @@ def main():
         ofertas = cvm_ofertas(raizes, nomes_fortes)
     except Exception as ex:
         aviso(f"CVM ofertas: {ex}"); ofertas = ant.get("ofertas", [])
+    # preços nos postos (simulador da reforma)
+    try:
+        pr_postos = precos()
+    except Exception as ex:
+        aviso(f"Preços ANP: {ex}"); pr_postos = ant.get("precos", {})
     # cadastro
     try:
         cad = cadastro(exemplos)
@@ -646,7 +684,7 @@ def main():
         "producao_uf": prod.round(0).to_dict("records"),
         "materia_prima": mat.round(0).to_dict("records"),
         "comex": comex_out,
-        "financas": fin, "bndes": ops, "ofertas": ofertas, "mapa": mapa_info,
+        "financas": fin, "bndes": ops, "ofertas": ofertas, "mapa": mapa_info, "precos": pr_postos,
         "fornecedores": [] if forn is None else forn.to_dict("records"),
         "avisos": AVISOS,
     }

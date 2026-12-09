@@ -202,6 +202,33 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
   </div>
 </section>
 
+
+<!-- REFORMA -->
+<section class="tela" id="t-reforma">
+  <div class="card"><h3>Reforma tributária e o setor sucroenergético<button class="q" data-h="reforma">?</button></h3>
+    <p style="margin:0;color:var(--mut)">A reforma do consumo (Emenda Constitucional 132/2023 e Lei Complementar 214/2025) troca PIS, Cofins, ICMS e ISS por dois tributos: a <b>CBS</b> (federal) e o <b>IBS</b> (estados e municípios). Para as usinas, o que mais pesa é o etanol, que ganhou um regime próprio de combustíveis.</p>
+    <div id="rfLinha" class="grid g4" style="margin-top:14px"></div></div>
+  <div class="card" style="margin-top:14px"><h3>O que muda para as usinas</h3><div id="rfMuda" class="grid g3"></div>
+    <div class="aviso">Resumo em linguagem simples, feito a partir da LC 214/2025 e de análises de escritórios e consultorias (links em cada cartão). Não é orientação tributária.</div></div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>Simulador: o etanol continua valendo a pena?<button class="q" data-h="simulador">?</button></h3>
+      <div class="grid g2" style="gap:12px">
+        <label>Estado<br><select id="sUF" style="width:100%"></select></label>
+        <label>Mês de base (preço nos postos)<br><select id="sMes" style="width:100%"></select></label>
+        <label>Imposto da gasolina C hoje (R$/litro)<br><input type="number" id="sTG" step="0.01" value="2.25" style="width:100%;font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+        <label>ICMS do etanol hidratado no estado (% do preço)<br><input type="number" id="sIcms" step="0.5" value="17" style="width:100%;font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+      </div>
+      <div style="margin-top:14px"><b>Imposto do etanol depois da reforma: <span id="sRv"></span> do imposto da gasolina</b>
+        <input type="range" id="sR" min="40" max="90" step="1" value="60" style="width:100%;accent-color:var(--pri)">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)"><span>40% (mínimo da lei)</span><span>90% (máximo da lei)</span></div></div>
+      <div id="sRes" class="mini"></div>
+      <div class="aviso" id="sAviso"></div></div>
+    <div class="card"><h3>Até quanto de imposto o etanol aguenta? <small>por estado</small><button class="q" data-h="simulador">?</button></h3><div class="cx alto"><canvas id="gSim"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Quem depende mais do etanol hidratado (o da bomba)<button class="q" data-h="hidratado">?</button></h3><div class="cx alto"><canvas id="gHid"></canvas></div>
+    <div class="aviso">O hidratado é o etanol que disputa com a gasolina na bomba, então é o mais exposto à alíquota que ainda vai ser definida. O anidro vai misturado na gasolina e acompanha o imposto dela. Capacidade autorizada pela ANP; só grupos com pelo menos 2.000 m³/dia.</div></div>
+</section>
+
 <!-- SOBRE -->
 <section class="tela" id="t-sobre">
   <div class="grid g2">
@@ -240,7 +267,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
 "use strict";
 const D = window.DADOS;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const ABAS = [["inicio","Início","🏠"],["ranking","Ranking","🏆"],["usinas","Usinas","🗺️"],["empresa","Empresa","🏭"],["financas","Finanças","📊"],["dinheiro","Dinheiro","💰"],["exportacao","Exportação","🚢"],["evolucao","Evolução","📈"],["sobre","Sobre","ℹ️"]];
+const ABAS = [["inicio","Início","🏠"],["ranking","Ranking","🏆"],["usinas","Usinas","🗺️"],["empresa","Empresa","🏭"],["financas","Finanças","📊"],["dinheiro","Dinheiro","💰"],["exportacao","Exportação","🚢"],["evolucao","Evolução","📈"],["reforma","Reforma","⚖️"],["sobre","Sobre","ℹ️"]];
 const nf = (v, d = 0) => v == null || isNaN(v) ? "—" : v.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
 const brl = v => v == null ? "—" : Math.abs(v) >= 1e9 ? "R$ " + nf(v / 1e9, 1) + " bi" : Math.abs(v) >= 1e6 ? "R$ " + nf(v / 1e6, 0) + " mi" : "R$ " + nf(v / 1e3, 0) + " mil";
 const usd = v => v == null ? "—" : v >= 1e9 ? "US$ " + nf(v / 1e9, 2) + " bi" : v >= 1e6 ? "US$ " + nf(v / 1e6, 1) + " mi" : v > 0 ? "US$ " + nf(v / 1e3, 0) + " mil" : "US$ 0";
@@ -284,7 +311,7 @@ function ir(id) {
   $$(".tela").forEach(t => t.classList.toggle("on", t.id === "t-" + id));
   $$("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === id));
   history.replaceState(null, "", "#" + id);
-  if (!feitas[id]) { feitas[id] = true; ({inicio: telaInicio, ranking: telaRanking, usinas: telaUsinas, empresa: telaEmpresa, financas: telaFinancas, dinheiro: telaDinheiro, exportacao: telaExport, evolucao: telaEvolucao, sobre: telaSobre})[id](); }
+  if (!feitas[id]) { feitas[id] = true; ({inicio: telaInicio, ranking: telaRanking, usinas: telaUsinas, empresa: telaEmpresa, financas: telaFinancas, dinheiro: telaDinheiro, exportacao: telaExport, evolucao: telaEvolucao, reforma: telaReforma, sobre: telaSobre})[id](); }
   if (id === "usinas" && mapa) setTimeout(() => { mapa.invalidateSize(); }, 80);
   window.scrollTo({top: 0});
 }
@@ -551,6 +578,52 @@ function desenharProd() {
   chart("gProd", {type: "bar", data: {labels: anos.map(a => a === ult.slice(0, 4) ? a + " (até " + mesTxt(ult).slice(0, 3) + ")" : a), datasets: [{label: "Hidratado", data: anos.map(a => r.filter(x => x.ym.startsWith(a)).reduce((s, x) => s + x.hidratado, 0) / 1e6), backgroundColor: css("--azul")}, {label: "Anidro", data: anos.map(a => r.filter(x => x.ym.startsWith(a)).reduce((s, x) => s + x.anidro, 0) / 1e6), backgroundColor: css("--pri")}]}, options: {scales: {x: {stacked: true}, y: {stacked: true}}, plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": " + nf(c.raw, 2) + " mi m³"}}}}});
 }
 
+
+/* ---------- REFORMA ---------- */
+const MESES_NORMAIS = m => m >= "2026-01" && m <= "2026-08";  // set–dez/2026: tributos federais zerados temporariamente
+function telaReforma() {
+  const L = [["2026", "Ano de teste", "CBS (0,9%) e IBS (0,1%) aparecem na nota, mas só para teste."], ["2027", "Começa a CBS", "PIS e Cofins acabam e entra a CBS. Começa também o Imposto Seletivo."], ["2029–2032", "IBS entra aos poucos", "O IBS vai tomando o lugar do ICMS e do ISS: 10%, 20%, 30% e 40%."], ["2033", "Fim da transição", "ICMS e ISS acabam. Ficam só CBS, IBS e Imposto Seletivo."]];
+  $("#rfLinha").innerHTML = L.map(x => `<div style="background:var(--bg);border-radius:12px;padding:12px"><div style="font-size:20px;font-weight:800;color:var(--pri)">${x[0]}</div><b>${x[1]}</b><div style="font-size:13px;color:var(--mut);margin-top:4px">${x[2]}</div></div>`).join("");
+  const M = [["⛽", "Etanol com regime próprio", "Combustíveis têm regime específico. O imposto do etanol tem que ficar entre 40% e 90% do imposto da gasolina, o que garante a vantagem do combustível renovável. A alíquota exata ainda não foi fixada.", "https://www.taxgroup.com.br/?p=20943"],
+    ["🏭", "Imposto concentrado na usina", "A cobrança do anidro e do hidratado vira monofásica: quem recolhe é o produtor. Hoje o PIS e a Cofins são divididos entre a usina e a distribuidora.", "https://www.migalhas.com.br/depeso/422673/usinas-produtoras-de-etanol-hidratado-passarao-a-concentrar-tributacao"],
+    ["🍬", "Açúcar da cesta básica", "O açúcar está na Cesta Básica Nacional, com alíquota zero. A usina não tem imposto a pagar na saída, mas continua com crédito da cana e dos insumos.", "https://www.taxgroup.com.br/intelligence/o-setor-sucroenergetico-e-a-reforma-tributaria-etanol-mais-caro-com-a-reforma/"],
+    ["🌱", "Fornecedor de cana pequeno", "Produtor rural com receita abaixo de R$ 3,6 milhões por ano não é contribuinte. A usina que compra dele ganha um crédito presumido, e o percentual desse crédito é o ponto mais discutido.", "https://www.conjur.com.br/?p=889692"],
+    ["🚢", "Exportação sem imposto", "A reforma mantém a exportação sem tributo. Ainda há pontos em aberto sobre a devolução dos créditos de quem exporta muito, como as usinas de açúcar.", "https://www.ey.com/pt_br/newsroom/2026/07/impactos-reforma-tributaria-agronegocio"],
+    ["💰", "Crédito acumulado", "Com açúcar a alíquota zero e exportação desonerada, a usina tende a acumular crédito e depender do ressarcimento, o que pesa no caixa.", "https://www.ey.com/content/dam/ey-unified-site/ey-com/pt-br/campaigns/reforma-tributaria/documents/ey-reforma-tributaria-agro.pdf"]];
+  $("#rfMuda").innerHTML = M.map(x => `<div style="background:var(--bg);border-radius:12px;padding:12px"><div style="font-size:22px">${x[0]}</div><b>${x[1]}</b><p style="font-size:13.5px;margin:6px 0">${x[2]}</p><a href="${x[3]}" target="_blank" style="font-size:12px">Fonte →</a></div>`).join("");
+  const P = D.precos || {uf: {}}, ufs = Object.keys(P.uf).filter(u => u !== "BR").sort();
+  $("#sUF").innerHTML = `<option value="BR">Brasil (média)</option>` + ufs.map(u => `<option ${u === "MG" ? "selected" : ""}>${u}</option>`).join("");
+  const meses = (P.meses || []).filter(MESES_NORMAIS);
+  $("#sMes").innerHTML = meses.slice().reverse().map(m => `<option value="${m}">${mesTxt(m)}</option>`).join("");
+  ["#sUF", "#sMes", "#sTG", "#sIcms", "#sR"].forEach(x => $(x).oninput = simular);
+  simular();
+  // exposição ao hidratado
+  const g = entidades("grupo").filter(e => e.cap >= 2000).map(e => ({t: e.titulo, h: e.hidratado / e.cap * 100, cap: e.cap})).sort((a, b) => b.h - a.h).slice(0, 20);
+  chart("gHid", {type: "bar", data: {labels: g.map(x => x.t), datasets: [{label: "% hidratado", data: g.map(x => x.h), backgroundColor: css("--pri")}, {label: "% anidro", data: g.map(x => 100 - x.h), backgroundColor: css("--line")}]}, options: {indexAxis: "y", scales: {x: {stacked: true, max: 100}, y: {stacked: true}}, plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": " + nf(c.raw, 0) + "%"}}}}});
+}
+function contaSim(uf, mes, TG, icms, r) {
+  const v = D.precos.uf[uf]?.[mes]; if (!v || v[0] == null || v[1] == null) return null;
+  const [pe, pg] = v, te = 0.19 + icms / 100 * pe, base = pe - te, novo = base + r / 100 * TG;
+  return {pe, pg, te, base, novo, hoje: te / TG * 100, rel: novo / pg * 100, relHoje: pe / pg * 100, limite: (0.7 * pg - base) / TG * 100};
+}
+function simular() {
+  const uf = $("#sUF").value, mes = $("#sMes").value, TG = +$("#sTG").value || 2.25, icms = +$("#sIcms").value || 0, r = +$("#sR").value;
+  $("#sRv").textContent = r + "%";
+  const c = contaSim(uf, mes, TG, icms, r);
+  if (!c) { $("#sRes").innerHTML = '<div class="vazio">Sem preço para esse estado e mês.</div>'; return; }
+  const ok = c.rel <= 70;
+  $("#sRes").innerHTML = `<div><span>Etanol / gasolina hoje</span><b>${nf(c.pe, 2)} ÷ ${nf(c.pg, 2)} = ${nf(c.relHoje, 1)}%</b></div>
+    <div><span>Hoje o etanol paga, por litro</span><b>R$ ${nf(c.te, 2)} (${nf(c.hoje, 0)}% do da gasolina)</b></div>
+    <div><span>Etanol depois da reforma (simulado)</span><b>R$ ${nf(c.novo, 2)}</b></div>
+    <div style="background:${ok ? "#dcfce7" : "#fee2e2"};color:${ok ? "#14532d" : "#7f1d1d"}"><span style="color:inherit">Relação simulada</span><b>${nf(c.rel, 1)}% → ${ok ? "compensa ✅" : "não compensa ❌"}</b></div>
+    <div><span>Limite para continuar abaixo de 70%</span><b>${c.limite >= 90 ? "aguenta até o máximo (90%)" : c.limite < 40 ? "não fica abaixo de 70% nem com 40%" : "até " + nf(c.limite, 0) + "% do imposto da gasolina"}</b></div>`;
+  $("#sAviso").innerHTML = `Conta: preço do etanol − imposto que ele paga hoje (R$ 0,19 de PIS/Cofins + ICMS de ${nf(icms, 1)}% sobre o preço) + ${r}% do imposto da gasolina (R$ ${nf(TG, 2)}/litro: R$ 1,57 de ICMS fixo + R$ 0,68 federais, valores de 2026 segundo a ANP). Supõe que o imposto da gasolina e o resto do preço (produto, frete, margens) não mudam. Os meses de set. a dez./2026 ficam de fora porque o governo zerou temporariamente os tributos federais da gasolina e do etanol nesse período. A alíquota de ICMS do etanol varia por estado: confira a do seu e ajuste o campo.`;
+  const ufs = Object.keys(D.precos.uf).filter(u => u !== "BR").map(u => ({u, c: contaSim(u, mes, TG, icms, r)})).filter(x => x.c).sort((a, b) => a.c.limite - b.c.limite);
+  chart("gSim", {type: "bar", data: {labels: ufs.map(x => x.u), datasets: [{label: "Imposto máximo para o etanol ficar abaixo de 70% (% do da gasolina)", data: ufs.map(x => Math.max(0, Math.min(120, x.c.limite))), backgroundColor: ufs.map(x => x.c.limite >= r ? css("--cana") : css("--bad")), borderColor: ufs.map(x => x.u === uf ? css("--ink") : "transparent"), borderWidth: 2}]},
+    options: {indexAxis: "y", plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => { const x = ufs[c.dataIndex].c; return [`aguenta até ${nf(x.limite, 0)}% do imposto da gasolina`, `com ${r}%: relação de ${nf(x.rel, 1)}%`]; }}}},
+      scales: {x: {min: 0, max: 120, title: {display: true, text: `verde = continua compensando com ${r}% · vermelho = não compensa`}}}}});
+}
+
 /* ---------- SOBRE ---------- */
 function telaSobre() {
   $("#sobreData").innerHTML = `Dados coletados em <b>${D.gerado}</b>. Capacidade da ANP até <b>${mesTxt(D.anp_ultimo)}</b>; exportação até <b>${D.comex_ate ? mesTxt(D.comex_ate) : anosCx[anosCx.length - 1]}</b>.`;
@@ -579,6 +652,9 @@ const AJ = {
   bndes: ["BNDES", "Operações diretas e indiretas não automáticas (as maiores, analisadas uma a uma pelo banco), que o BNDES publica com o CNPJ do cliente. Entram as empresas com CNAE de açúcar, álcool, cana ou cogeração de energia com bagaço, e qualquer CNPJ que esteja no ranking. Valores da época, sem correção. Operações automáticas (pequenas, via bancos) não entram."],
   ofertas: ["Títulos no mercado", "Ofertas públicas registradas na CVM: debêntures emitidas pela própria usina, ou CRA (Certificado de Recebíveis do Agronegócio) emitido por uma securitizadora com a dívida da usina por trás. A busca é feita pelo CNPJ e pelo nome do grupo; pode faltar alguma oferta."],
   milho: ["Etanol de milho", "Usinas que fazem etanol de milho (e às vezes de outros cereais) foram marcadas pelo nome, numa lista que está no código. Usinas \"flex\" (cana e milho na mesma fábrica) aparecem como cana."],
+  reforma: ["Reforma tributária", "Resumo do que a reforma do consumo muda para as usinas. As regras gerais já estão na lei, mas a alíquota do etanol, o percentual do crédito presumido da cana e outros detalhes ainda dependem de regulamentação. Por isso a aba traz um simulador, não um resultado."],
+  simulador: ["Simulador do etanol", "A regra dos 70% diz que o etanol compensa quando custa até 70% do preço da gasolina (ele rende menos por litro). O simulador tira do preço do etanol o imposto que ele paga hoje e coloca no lugar a fatia do imposto da gasolina que você escolher na régua (a lei manda ficar entre 40% e 90%). O gráfico mostra, para cada estado, até que fatia o etanol aguenta sem passar de 70%. É uma simulação simplificada: supõe que o resto do preço não muda."],
+  hidratado: ["Hidratado × anidro", "Hidratado é o etanol vendido puro na bomba; anidro é o que vai misturado na gasolina. Grupos com mais capacidade de hidratado dependem mais da competição direta com a gasolina."],
   producao: ["Produção e matéria-prima", "A ANP só divulga produção e matéria-prima por estado (não por usina). O último ano está incompleto."]
 };
 function ajuda(k) { const a = AJ[k]; abrirModal(`<h2>${a[0]}</h2><p>${a[1]}</p>`); }
@@ -604,7 +680,7 @@ function tour(i) {
 }
 $("#tourN").onclick = () => tour(passo + 1); $("#tourS").onclick = () => tour(99); $("#bTour").onclick = () => tour(0);
 let tvT;
-$("#bTV").onclick = () => { document.body.classList.add("tv"); let i = 0; const seq = ["inicio", "ranking", "usinas", "exportacao", "evolucao", "dinheiro"]; ir(seq[0]); tvT = setInterval(() => { i = (i + 1) % seq.length; ir(seq[i]); }, 15000); document.documentElement.requestFullscreen?.().catch(() => {}); };
+$("#bTV").onclick = () => { document.body.classList.add("tv"); let i = 0; const seq = ["inicio", "ranking", "usinas", "exportacao", "evolucao", "reforma", "dinheiro"]; ir(seq[0]); tvT = setInterval(() => { i = (i + 1) % seq.length; ir(seq[i]); }, 15000); document.documentElement.requestFullscreen?.().catch(() => {}); };
 $("#tvbar").onclick = () => { document.body.classList.remove("tv"); clearInterval(tvT); document.exitFullscreen?.().catch(() => {}); };
 function baixarCSV(nome, linhas) {
   if (!linhas.length) return; const cols = Object.keys(linhas[0]);
