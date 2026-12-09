@@ -3876,5 +3876,33 @@
 "descricao_situacao_cadastral": "ATIVA",
 "natureza_juridica": "Sociedade Anônima Aberta",
 "descricao_identificador_matriz_filial": "MATRIZ"
+},
+"09053646": {
+"razao_social": "AGRO INDUSTRIAL TABU S.A",
+"nome_fantasia": "",
+"municipio": "CAAPORA",
+"uf": "PB",
+"cnae_fiscal": 1931400,
+"cnae_fiscal_descricao": "Fabricação de álcool",
+"porte": "DEMAIS",
+"capital_social": 381601300,
+"data_inicio_atividade": "1967-07-21",
+"descricao_situacao_cadastral": "ATIVA",
+"natureza_juridica": "Sociedade Anônima Fechada",
+"descricao_identificador_matriz_filial": "MATRIZ"
+},
+"44870939": {
+"razao_social": "PITANGUEIRAS ACUCAR E ALCOOL LTDA",
+"nome_fantasia": "USINA PITANGUEIRAS",
+"municipio": "PITANGUEIRAS",
+"uf": "SP",
+"cnae_fiscal": 1931400,
+"cnae_fiscal_descricao": "Fabricação de álcool",
+"porte": "DEMAIS",
+"capital_social": 6998600,
+"data_inicio_atividade": "1975-06-11",
+"descricao_situacao_cadastral": "ATIVA",
+"natureza_juridica": "Sociedade Empresária Limitada",
+"descricao_identificador_matriz_filial": "MATRIZ"
 }
 }
