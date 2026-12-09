@@ -53,7 +53,7 @@ input[type=search]{min-width:220px}
 .t-cana{background:#ecfccb;color:#3f6212}.t-acucar{background:#dbeafe;color:#1e40af}[data-tema=escuro] .t-acucar{background:#172554;color:#bfdbfe}.t-milho{background:#fef3c7;color:#92400e}.t-misto{background:#e0e7ff;color:#3730a3}.t-rj{background:#fee2e2;color:#991b1b}.t-est{background:#f1f5f9;color:#475569}
 [data-tema=escuro] .t-cana{background:#1f2e0b;color:#bef264}[data-tema=escuro] .t-milho{background:#3a2a07;color:#fde68a}[data-tema=escuro] .t-misto{background:#1e2250;color:#c7d2fe}[data-tema=escuro] .t-rj{background:#3d1212;color:#fecaca}[data-tema=escuro] .t-est{background:#1f2933;color:#cbd5e1}
 .cx{height:300px;position:relative}.cx.alto{height:380px}.cx.baixo{height:220px}
-#mapa{height:540px;border-radius:12px;z-index:1}
+#mapa{height:540px;border-radius:12px;z-index:1;background:var(--bg)}
 .aviso{font-size:12.5px;color:var(--mut);padding:10px 12px;border-left:3px solid var(--pri);background:var(--pri-soft);border-radius:8px;margin-top:10px}
 .pos{font-weight:800;color:var(--pri);width:34px}
 .ficha-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.ficha-top h2{margin:0;font-size:22px}
@@ -61,7 +61,7 @@ input[type=search]{min-width:220px}
 .vazio{color:var(--mut);font-size:13.5px;padding:14px;text-align:center}
 .bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
 .bot button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px}.bot button span{font-size:19px}.bot button.on{color:var(--pri)}
-@media(max-width:760px){nav.abas{display:none}.bot{display:flex}header{padding-bottom:14px}.acoes button .tx{display:none}.kpi .val{font-size:22px}#mapa{height:420px}}
+@media(max-width:760px){.logo{display:none}.topo{flex-wrap:wrap;gap:10px}.topo h1{font-size:18px}.acoes{margin-left:0;width:100%}.acoes button{flex:1}nav.abas{display:none}.bot{display:flex}header{padding-bottom:14px}.acoes button .tx{display:none}.kpi .val{font-size:22px}#mapa{height:420px}}
 .modal{position:fixed;inset:0;background:rgba(15,10,5,.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}.modal.on{display:flex}
 .modal .caixa{background:var(--card);border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .modal h2{margin:0 0 8px;font-size:19px}.modal .fechar{float:right;border:0;background:var(--bg);border-radius:10px;padding:6px 10px;color:var(--ink)}
@@ -234,7 +234,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
 
 <script src="vendor/chart.umd.min.js"></script>
 <script src="vendor/leaflet.js"></script>
-<script src="dados/dados.js"></script>
+<script src="dados/dados.js?v=202612091906"></script>
+<script src="dados/geo/estados.js?v=202612091906"></script>
 <script>
 "use strict";
 const D = window.DADOS;
@@ -284,7 +285,7 @@ function ir(id) {
   $$("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === id));
   history.replaceState(null, "", "#" + id);
   if (!feitas[id]) { feitas[id] = true; ({inicio: telaInicio, ranking: telaRanking, usinas: telaUsinas, empresa: telaEmpresa, financas: telaFinancas, dinheiro: telaDinheiro, exportacao: telaExport, evolucao: telaEvolucao, sobre: telaSobre})[id](); }
-  if (id === "usinas" && mapa) setTimeout(() => mapa.invalidateSize(), 60);
+  if (id === "usinas" && mapa) setTimeout(() => { mapa.invalidateSize(); }, 80);
   window.scrollTo({top: 0});
 }
 
@@ -383,25 +384,42 @@ const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpp
 
 /* ---------- USINAS / MAPA ---------- */
 let mapa, camada;
+const BR = [[-33.9, -74.2], [5.4, -34.6]];
 function telaUsinas() {
   if (!feitas.ranking) { feitas.ranking = true; telaRanking(); }
-  mapa = L.map("mapa", {scrollWheelZoom: false}).setView([-17.5, -49], 5);
-  L.tileLayer("https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18}).addTo(mapa);
+  mapa = L.map("mapa", {scrollWheelZoom: false, minZoom: 3, maxZoom: 13, maxBounds: [[-40, -85], [12, -25]], zoomSnap: .5, preferCanvas: true});
+  // contorno dos estados (arquivo local: o mapa funciona mesmo se o fundo não carregar)
+  mapa.createPane("estados"); mapa.getPane("estados").style.zIndex = 250;
+  if (window.UF_GEO) L.geoJSON(window.UF_GEO, {pane: "estados", style: f => ({color: css("--mut"), weight: 1, fillColor: f.properties.sigla === "MG" ? css("--pri") : css("--card"), fillOpacity: f.properties.sigla === "MG" ? .08 : .55})}).addTo(mapa);
+  // fundo de mapa; se o CARTO falhar, tenta o OpenStreetMap; se falhar também, fica só o contorno
+  let erros = 0, trocou = false;
+  const osm = () => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {attribution: "&copy; OpenStreetMap", maxZoom: 18, opacity: .55});
+  const carto = L.tileLayer("https://{s}.basemap.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {attribution: "&copy; OpenStreetMap &copy; CARTO", maxZoom: 18, opacity: .7});
+  carto.on("tileerror", () => { if (++erros > 4 && !trocou) { trocou = true; mapa.removeLayer(carto); osm().addTo(mapa); } });
+  carto.addTo(mapa);
   camada = L.layerGroup().addTo(mapa);
   ["#mUF", "#mTipo"].forEach(s => $(s).onchange = desenharMapa);
   mapa.on("moveend", listarUsinas);
-  desenharMapa();
+  mapa.on("zoomend", () => camada.eachLayer(l => l.setRadius(raioUsina(l._u))));
+  setTimeout(() => { mapa.invalidateSize(); desenharMapa(); }, 80);
 }
+// tamanho da bolinha acompanha o zoom: pequena com o Brasil inteiro, maior de perto
+const raioUsina = u => { const z = mapa ? mapa.getZoom() : 5, f = Math.pow(1.5, z - 5); return Math.max(2.5, Math.min(36, (u.tipo === "acucar" ? 4.5 : 2.5 + Math.sqrt(u.cap) / 9) * f)); };
 function desenharMapa() {
   const uf = $("#mUF").value, tipo = $("#mTipo").value;
   camada.clearLayers();
   const lst = D.usinas.filter(u => u.lat && (!uf || u.uf === uf) && (!tipo || u.tipo === tipo));
+  const vistos = {};
   lst.sort((a, b) => b.cap - a.cap).forEach(u => {
-    const c = L.circleMarker([u.lat + (Math.random() - .5) * .02, u.lon + (Math.random() - .5) * .02], {radius: u.tipo === "acucar" ? 7 : 3 + Math.sqrt(u.cap) / 6, color: "#fff", weight: 1, fillColor: u.tipo === "milho" ? css("--milho") : u.tipo === "acucar" ? css("--azul") : css("--cana"), fillOpacity: .8});
+    // usinas na mesma cidade: espalha um pouco em volta do centro da cidade
+    const k = u.lat + "," + u.lon, n = vistos[k] = (vistos[k] || 0) + 1, ang = n * 2.4, d = n > 1 ? .045 * Math.sqrt(n) : 0;
+    // raio em metros: cresce e diminui junto com o zoom, então as bolinhas não se amontoam
+    const c = L.circleMarker([u.lat + d * Math.sin(ang), u.lon + d * Math.cos(ang)], {radius: raioUsina(u), color: "#fff", weight: 1, fillColor: u.tipo === "milho" ? css("--milho") : u.tipo === "acucar" ? css("--azul") : css("--cana"), fillOpacity: .8});
     c.bindPopup(`<b>${esc(nomeCurto(u.razao))}</b><br>${esc(u.mun)}/${u.uf} · ${u.tipo === "milho" ? "milho" : u.tipo === "acucar" ? "só açúcar (cadastro do MAPA)" : "cana"}${u.mapa && u.tipo !== "acucar" ? " · MAPA: " + esc(u.mapa) : ""}<br>${u.tipo === "acucar" ? "Não produz etanol (fora da lista da ANP)" : `Capacidade: <b>${m3(u.cap)}</b><br>Anidro ${nf(u.anidro)} · Hidratado ${nf(u.hidratado)}`}<br>Açúcar exportado pela cidade (${anoCheio}): ${usd(expCidade(u, anoCheio))}<br><a href="#" onclick="abrirEmpresa('${u.raiz}','cnpj');return false">Abrir ficha →</a>`);
     c._u = u; camada.addLayer(c);
   });
-  if (uf && lst.length) mapa.fitBounds(L.latLngBounds(lst.map(u => [u.lat, u.lon])).pad(.15)); else if (!uf) mapa.setView([-17.5, -49], 5);
+  if (uf && lst.length) mapa.fitBounds(L.latLngBounds(lst.map(u => [u.lat, u.lon])).pad(.2), {maxZoom: 8});
+  else mapa.fitBounds(L.latLngBounds(lst.length ? lst.map(u => [u.lat, u.lon]) : BR).pad(.08));
   listarUsinas();
 }
 function listarUsinas() {

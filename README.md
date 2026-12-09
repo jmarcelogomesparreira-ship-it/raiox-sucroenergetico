@@ -24,6 +24,7 @@ Quem é quem no setor: onde fica cada usina, quanto etanol ela consegue produzir
 Também tem tour guiado, botão **?** em cada quadro, central de ajuda com glossário, modo TV e tema escuro.
 
 ![Ranking](prints/ranking.png)
+![Mapa das usinas](prints/usinas.png)
 ![Ficha da empresa](prints/empresa.png)
 ![Exportação](prints/exportacao.png)
 ![Dinheiro](prints/dinheiro.png)
