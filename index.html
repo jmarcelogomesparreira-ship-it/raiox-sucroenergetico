@@ -61,7 +61,7 @@ input[type=search]{min-width:220px}
 .vazio{color:var(--mut);font-size:13.5px;padding:14px;text-align:center}
 .bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:none;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
 .bot button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px}.bot button span{font-size:19px}.bot button.on{color:var(--pri)}
-@media(max-width:760px){.logo{display:none}.topo{flex-wrap:wrap;gap:10px}.topo h1{font-size:18px}.acoes{margin-left:0;width:100%}.acoes button{flex:1}nav.abas{display:none}.bot{display:flex}header{padding-bottom:14px}.acoes button .tx{display:none}.kpi .val{font-size:22px}#mapa{height:420px}}
+@media(max-width:760px){.kpi{padding-bottom:50px}.col-uf{display:none}.logo{display:none}.topo{flex-wrap:wrap;gap:10px}.topo h1{font-size:18px}.acoes{margin-left:0;width:100%}.acoes button{flex:1}nav.abas{display:none}.bot{display:flex}header{padding-bottom:14px}.acoes button .tx{display:none}.kpi .val{font-size:22px}#mapa{height:420px}}
 .modal{position:fixed;inset:0;background:rgba(15,10,5,.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}.modal.on{display:flex}
 .modal .caixa{background:var(--card);border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .modal h2{margin:0 0 8px;font-size:19px}.modal .fechar{float:right;border:0;background:var(--bg);border-radius:10px;padding:6px 10px;color:var(--ink)}
@@ -146,7 +146,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
     <div id="fichaTopo"></div>
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card"><h3>Capacidade ao longo do tempo<button class="q" data-h="capacidade">?</button></h3><div class="cx"><canvas id="gFHist"></canvas></div></div>
+    <div class="card"><h3>Capacidade ao longo do tempo <small>das usinas atuais</small><button class="q" data-h="historico">?</button></h3><div class="cx"><canvas id="gFHist"></canvas></div></div>
     <div class="card"><h3>Exportação das cidades das usinas <small>estimativa</small><button class="q" data-h="exportacao">?</button></h3><div class="cx"><canvas id="gFExp"></canvas></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Unidades</h3><div class="rolar"><table class="tab" id="tFUn"></table></div></div>
@@ -194,7 +194,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
 <section class="tela" id="t-evolucao">
   <div class="grid g2">
     <div class="card"><h3>Capacidade instalada: cana × milho <small>m³ por dia</small><button class="q" data-h="milho">?</button></h3><div class="cx"><canvas id="gEvo"></canvas></div></div>
-    <div class="card"><h3>Número de usinas em operação<button class="q" data-h="capacidade">?</button></h3><div class="cx"><canvas id="gEvoN"></canvas></div></div>
+    <div class="card"><h3>Número de usinas com capacidade autorizada<button class="q" data-h="capacidade">?</button></h3><div class="cx"><canvas id="gEvoN"></canvas></div></div>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>Produção de etanol por ano <small>milhões de m³</small><button class="q" data-h="producao">?</button></h3><div class="barra"><select id="pUF"><option value="">Brasil</option></select></div><div class="cx"><canvas id="gProd"></canvas></div></div>
@@ -340,7 +340,7 @@ function telaInicio() {
   const exUsinas = cidadesComUsina(anoCheio, "1701");
   const totUs = exUsinas.reduce((s, c) => s + c.fob, 0), qtdEx = exUsinas.filter(c => c.fob > 0).length;
   const k = [
-    ["Usinas em operação", nf(D.usinas.length), `${nf(D.usinas.filter(u => u.tipo !== "acucar").length)} com etanol + ${nf(D.usinas.filter(u => u.tipo === "acucar").length)} só açúcar · ${nf(ents.length)} grupos`, dez.map(r => (r.n_cana || 0) + (r.n_milho || 0)), css("--pri")],
+    ["Usinas cadastradas", nf(D.usinas.length), `${nf(D.usinas.filter(u => u.tipo !== "acucar").length)} com etanol + ${nf(D.usinas.filter(u => u.tipo === "acucar").length)} só açúcar · ${nf(ents.length)} grupos`, dez.map(r => (r.n_cana || 0) + (r.n_milho || 0)), css("--pri")],
     ["Capacidade de etanol", nf(capT / 1000, 1) + " mil m³/dia", `= ${nf(capT * 1000 / 1e6, 0)} milhões de litros por dia`, dez.map(r => (r.cana || 0) + (r.milho || 0)), css("--cana")],
     ["Fatia do milho", nf(capM / capT * 100, 1) + "%", `da capacidade (${nf(D.usinas.filter(u => u.tipo === "milho").length)} usinas)`, dez.map(r => (r.milho || 0) / ((r.cana || 0) + (r.milho || 0)) * 100), css("--milho")],
     ["Açúcar exportado das cidades com usina", usd(totUs), `${anoCheio} · ${qtdEx} de ${exUsinas.length} cidades exportaram`, anosCx.filter(a => a <= +anoCheio).map(a => cidadesComUsina(String(a), "1701").reduce((s, c) => s + c.fob, 0)), css("--azul")]];
@@ -355,7 +355,8 @@ function telaInicio() {
       onClick: (_, el) => { if (el.length) { abrirEmpresa(top[el[0].index].chave, "grupo"); } }}});
   // frases
   const f = [], primeiro = ents[0], seg = ents[1];
-  f.push(`<b>${primeiro.titulo}</b> lidera em capacidade de etanol: ${m3(primeiro.cap)} em ${primeiro.unidades} usinas${primeiro.tipo === "milho" ? ", todas de <b>milho</b>" : ""}. ${seg.titulo} vem em 2º, com ${m3(seg.cap)}.`);
+  const nEt = e => usinasDe(e).filter(u => u.tipo !== "acucar").length;
+  f.push(`<b>${primeiro.titulo}</b> lidera em capacidade de etanol: ${m3(primeiro.cap)} em ${nEt(primeiro)} usinas de etanol${primeiro.tipo === "milho" ? ", todas de <b>milho</b>" : ""}. ${seg.titulo} vem em 2º, com ${m3(seg.cap)}.`);
   const p0 = dez[0], p1 = dez[dez.length - 1];
   if (p0 && p1) f.push(`O milho saiu de <b>${nf(p0.milho / (p0.cana + p0.milho) * 100, 1)}%</b> da capacidade em ${p0.ym.slice(0,4)} para <b>${nf(p1.milho / (p1.cana + p1.milho) * 100, 1)}%</b> em ${mesTxt(p1.ym)}. A capacidade de cana ${p1.cana >= p0.cana ? "cresceu" : "caiu"} ${nf(Math.abs(p1.cana / p0.cana - 1) * 100, 1)}% no mesmo período.`);
   const porUF = {}; D.usinas.forEach(u => porUF[u.uf] = (porUF[u.uf] || 0) + u.cap);
@@ -403,8 +404,8 @@ function desenharRanking() {
   const val = {cap: e => e.cap, unidades: e => e.unidades * 1e6 + e.cap, anidro_vendido: e => e.anidro_vendido ?? -1, acucar: e => expA(e), receita: e => e.receita ?? -1, bndes: e => e.bndes_contratado};
   ents.sort((a, b) => val[ord](b) - val[ord](a));
   rankAtual = ents;
-  $("#tRank").innerHTML = `<tr><th>#</th><th>Empresa</th><th class="n">Usinas</th><th>Estados</th><th class="n">Capacidade (m³/dia)</th><th class="n">Anidro vendido ${D.anidro_ano || ""} (m³)</th><th class="n">Exporta açúcar? (${anoCheio})</th><th class="n">Receita líquida</th><th class="n">BNDES contratado*</th></tr>` +
-    ents.map((e, i) => { const ex = expA(e); return `<tr class="clic" onclick="abrirEmpresa('${esc(e.chave)}','${modo}')"><td class="pos">${i + 1}</td><td><b>${esc(e.titulo)}</b> ${tipoTag(e.tipo)} ${e.rj ? '<span class="tag t-rj">RJ</span>' : ""}${modo === "grupo" && e.raizes.length > 1 ? `<br><small style="color:var(--mut)">${e.raizes.length} CNPJs</small>` : ""}</td><td class="n">${e.unidades}${(e.so_acucar || usinasDe(e).filter(u => u.tipo === "acucar").length) ? `<br><small style="color:var(--mut)">${usinasDe(e).filter(u => u.tipo === "acucar").length} só açúcar</small>` : ""}</td><td>${e.ufs.join(", ")}</td><td class="n">${nf(e.cap)}</td><td class="n">${e.anidro_vendido != null ? nf(e.anidro_vendido) : "—"}</td><td class="n">${ex > 0 ? '<span class="tag t-est">estim.</span> ' + usd(ex) : '<span style="color:var(--mut)">não registrado</span>'}</td><td class="n">${e.receita != null ? brl(e.receita) + `<br><small>${e.receita_periodo}</small>` : '<span style="color:var(--mut)">não publica</span>'}</td><td class="n">${e.bndes_contratado ? brl(e.bndes_contratado) : "—"}</td></tr>`; }).join("");
+  $("#tRank").innerHTML = `<tr><th>#</th><th>Empresa</th><th class="n">Usinas</th><th class="col-uf">Estados</th><th class="n">Capacidade (m³/dia)</th><th class="n">Anidro vendido ${D.anidro_ano || ""} (m³)</th><th class="n">Exporta açúcar? (${anoCheio})</th><th class="n">Receita líquida</th><th class="n">BNDES contratado*</th></tr>` +
+    ents.map((e, i) => { const ex = expA(e); return `<tr class="clic" onclick="abrirEmpresa('${esc(e.chave)}','${modo}')"><td class="pos">${i + 1}</td><td><b>${esc(e.titulo)}</b> ${tipoTag(e.tipo)} ${e.rj ? '<span class="tag t-rj">RJ</span>' : ""}${modo === "grupo" && e.raizes.length > 1 ? `<br><small style="color:var(--mut)">${e.raizes.length} CNPJs</small>` : ""}</td><td class="n">${e.unidades}${(e.so_acucar || usinasDe(e).filter(u => u.tipo === "acucar").length) ? `<br><small style="color:var(--mut)">${usinasDe(e).filter(u => u.tipo === "acucar").length} só açúcar</small>` : ""}</td><td class="col-uf">${e.ufs.join(", ")}</td><td class="n">${nf(e.cap)}</td><td class="n">${e.anidro_vendido != null ? nf(e.anidro_vendido) : "—"}</td><td class="n">${ex > 0 ? '<span class="tag t-est">estim.</span> ' + usd(ex) : '<span style="color:var(--mut)">não registrado</span>'}</td><td class="n">${e.receita != null ? brl(e.receita) + `<br><small>${e.receita_periodo}</small>` : '<span style="color:var(--mut)">não publica</span>'}</td><td class="n">${e.bndes_contratado ? brl(e.bndes_contratado) : "—"}</td></tr>`; }).join("");
   $("#avRank").innerHTML = `${ents.length} ${modo === "grupo" ? "grupos" : "empresas (CNPJ raiz)"}. Capacidade de etanol da ANP em ${mesTxt(D.anp_ultimo)}. "Anidro vendido" = etanol anidro vendido às distribuidoras em ${D.anidro_ano} (relatório da ANP; cooperativas e tradings como a Copersucar vendem em nome de várias usinas, então nem toda usina aparece). "Exporta açúcar?" = exportação registrada nas cidades das usinas (estimativa, veja a aba Exportação). *BNDES: soma de todos os contratos desde 2002, em valores da época.`;
 }
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
@@ -476,7 +477,7 @@ function desenharFicha(chave, m) {
   const cap = emp.reduce((s, x) => s + (x.capital_social || 0), 0), ini = emp.map(x => x.inicio).filter(Boolean).sort()[0];
   const fin = D.financas.filter(f => e.raizes.includes(f.raiz));
   const ops = D.bndes.filter(o => e.raizes.includes(o.raiz));
-  $("#fichaTopo").innerHTML = `<div class="ficha-top"><h2>${esc(e.titulo)}</h2>${tipoTag(e.tipo)} ${e.rj ? '<span class="tag t-rj">Em recuperação judicial</span>' : ""}<span class="tag t-est">${pos}º de ${todas.length} em capacidade</span></div>
+  $("#fichaTopo").innerHTML = `<div class="ficha-top"><h2>${esc(e.titulo)}</h2>${tipoTag(e.tipo)} ${e.rj ? '<span class="tag t-rj">Em recuperação judicial</span>' : ""}${e.cap > 0 ? `<span class="tag t-est">${pos}º de ${todas.filter(x => x.cap > 0).length} em capacidade de etanol</span>` : '<span class="tag t-acucar">Só açúcar: sem capacidade de etanol</span>'}</div>
     <div style="color:var(--mut);font-size:13px;margin-top:4px">${emp.map(x => esc(nomeCurto(x.nome)) + " · CNPJ " + x.raiz.replace(/^(\d{2})(\d{3})(\d{3})$/, "$1.$2.$3") + (x.sede ? " · sede " + esc(x.sede) : "")).join("<br>")}</div>
     <div class="mini"><div><span>Usinas</span><b>${e.unidades}</b></div><div><span>Capacidade de etanol</span><b>${nf(e.cap)} m³/dia</b></div><div><span>Anidro × hidratado</span><b>${nf(e.anidro)} × ${nf(e.hidratado)}</b></div>
     <div><span>Anidro vendido em ${D.anidro_ano}</span><b>${e.anidro_vendido != null ? nf(e.anidro_vendido) + " m³" : "—"}</b></div><div><span>Açúcar exportado pelas cidades (${anoCheio})</span><b>${usd(expA(e))}</b></div>
@@ -607,7 +608,7 @@ function contaSim(uf, mes, TG, icms, r) {
   return {pe, pg, te, base, novo, hoje: te / TG * 100, rel: novo / pg * 100, relHoje: pe / pg * 100, limite: (0.7 * pg - base) / TG * 100};
 }
 function simular() {
-  const uf = $("#sUF").value, mes = $("#sMes").value, TG = +$("#sTG").value || 2.25, icms = +$("#sIcms").value || 0, r = +$("#sR").value;
+  const uf = $("#sUF").value, mes = $("#sMes").value, TG = +$("#sTG").value > 0 ? +$("#sTG").value : 2.25, icms = $("#sIcms").value === "" ? 17 : Math.min(40, Math.max(0, +$("#sIcms").value)), r = +$("#sR").value;
   $("#sRv").textContent = r + "%";
   const c = contaSim(uf, mes, TG, icms, r);
   if (!c) { $("#sRes").innerHTML = '<div class="vazio">Sem preço para esse estado e mês.</div>'; return; }
@@ -642,6 +643,7 @@ function telaSobre() {
 /* ---------- AJUDA, TOUR, TV, TEMA ---------- */
 const AJ = {
   capacidade: ["Capacidade de produção", "É o máximo de etanol que a usina está autorizada pela ANP a produzir por dia, em m³ (1 m³ = 1.000 litros). Soma anidro (o que vai misturado na gasolina) e hidratado (o que você põe no tanque). Não é o que ela produziu: é o tamanho da fábrica de etanol. A parte de açúcar não entra nessa conta."],
+  historico: ["Capacidade ao longo do tempo", "Soma a capacidade, ano a ano, das usinas que a empresa tem hoje. Usinas que ela vendeu ou fechou antes não entram, e usinas compradas aparecem desde quando entraram na ANP, mesmo antes da compra. Serve para ver se as fábricas cresceram, não para contar a história do grupo."],
   frases: ["Frases automáticas", "São geradas pelo próprio painel a partir dos dados de cada coleta. Mudam sozinhas quando os números mudam."],
   regiao: ["Região de Iturama", "Usinas a até 120 km em linha reta de Iturama/MG (Pontal do Triângulo e vizinhança em SP, MS e GO). Clique numa linha para abrir a ficha."],
   ranking: ["Como ler o ranking", "Por grupo junta os CNPJs com o mesmo nome de grupo (ex.: todas as Raízen). Por CNPJ mostra cada empresa (CNPJ raiz) separada. Clique numa linha para abrir a ficha. Dá para ordenar por capacidade, etanol anidro vendido, exportação estimada, receita ou BNDES."],
@@ -683,7 +685,7 @@ let tvT;
 $("#bTV").onclick = () => { document.body.classList.add("tv"); let i = 0; const seq = ["inicio", "ranking", "usinas", "exportacao", "evolucao", "reforma", "dinheiro"]; ir(seq[0]); tvT = setInterval(() => { i = (i + 1) % seq.length; ir(seq[i]); }, 15000); document.documentElement.requestFullscreen?.().catch(() => {}); };
 $("#tvbar").onclick = () => { document.body.classList.remove("tv"); clearInterval(tvT); document.exitFullscreen?.().catch(() => {}); };
 function baixarCSV(nome, linhas) {
-  if (!linhas.length) return; const cols = Object.keys(linhas[0]);
+  if (!linhas.length) { abrirModal("<h2>Nada para baixar</h2><p>Os filtros escolhidos não deixaram nenhuma linha. Mude os filtros e tente de novo.</p>"); return; } const cols = Object.keys(linhas[0]);
   const txt = "﻿" + [cols.join(";"), ...linhas.map(l => cols.map(c => { const v = l[c] ?? ""; return typeof v === "number" ? String(v).replace(".", ",") : `"${String(v).replace(/"/g, '""')}"`; }).join(";"))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], {type: "text/csv"})); a.download = nome; a.click();
 }

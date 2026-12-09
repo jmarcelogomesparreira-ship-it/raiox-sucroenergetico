@@ -108,7 +108,7 @@ UF_COD = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP"
           "51": "MT", "52": "GO", "53": "DF"}
 
 # Usinas de etanol de milho/cereais (por nome). Lista conferida à mão; as demais são tratadas como cana.
-MILHO = r"INPASA|FS I |FS INDUSTRIA|FS IND|NEOMILLE|SAFRAS IND|ALCOOLQUIMICA CANTAGALO|ETAMIL|GREENPLAINS|SAN MARTIN ETANOL|BIOMIL|CERRADO ENERGIA|ALVEAN ETANOL|PRIMAVERA BIOENERGIA|MAIZ|MILHO|AMAGGI|BE8|FIAGRIL|ALTO ALEGRE ETANOL DE MILHO|PRIMAVERA DO LESTE|LDC BIOENERGIA? DE MILHO|USIMAT"
+MILHO = r"TRES TENTOS|CARAMURU|NUTRIBIO|INPASA|FS I |FS INDUSTRIA|FS IND|NEOMILLE|SAFRAS IND|ALCOOLQUIMICA CANTAGALO|ETAMIL|GREENPLAINS|SAN MARTIN ETANOL|BIOMIL|CERRADO ENERGIA|ALVEAN ETANOL|PRIMAVERA BIOENERGIA|MAIZ|MILHO|AMAGGI|BE8|FIAGRIL|ALTO ALEGRE ETANOL DE MILHO|PRIMAVERA DO LESTE|LDC BIOENERGIA? DE MILHO|USIMAT"
 
 # Grupos com várias razões sociais/CNPJ raiz (só os casos inequívocos pelo nome)
 GRUPOS = [(r"^RAIZEN", "Raízen"), (r"^ATVOS", "Atvos"), (r"^TEREOS", "Tereos"), (r"^BP BIOENERGIA|^BP BUNGE|^BUNGE BIOENERGIA", "BP Bunge Bioenergia"),
@@ -425,6 +425,12 @@ def cvm_ofertas(raizes_anp, nomes_fortes):
             out.append({"raiz": rz, "emissor": x[cnome[0]] if cnome else "", "tipo": x[ctipo[0]] if ctipo else "",
                         "valor": num(x[cvalor[0]]) if cvalor else None, "data": str(x[cdata[0]])[:10] if cdata else "",
                         "arquivo": n})
+    vistos, unicas = set(), []
+    for o in out:
+        k = (o["raiz"], str(o["tipo"]).upper()[:10], o["valor"], o["data"])
+        if k not in vistos:
+            vistos.add(k); unicas.append(o)
+    out = unicas
     print(f"  ofertas do setor: {len(out)}")
     return out
 
@@ -572,6 +578,8 @@ def main():
         for x in lst:
             if any(y["tipo"] == "acucar" for y in lst):
                 peso = (1 / len(acu)) if x in acu else 0
+            elif sum(y["cap"] for y in lst) == 0:
+                peso = 1 / len(lst)
             elif any(y["tipo"] == "cana" for y in lst):
                 peso = (x["cap"] if x["tipo"] == "cana" else 0) / tot
             else:
@@ -581,6 +589,22 @@ def main():
 
     # empresas (CNPJ raiz)
     forn_map = {} if forn is None else forn.groupby("raiz")["anidro_vendido"].sum().to_dict()
+    # fornecedor com CNPJ fora do ranking mas do mesmo grupo (ex.: FS Comercializadora, Raízen Caarapó):
+    # soma na empresa de maior capacidade do grupo e guarda de onde veio
+    forn_via = {}
+    if forn is not None:
+        raizes_us = {us["raiz"] for us in usinas}
+        maior = {}
+        for us in usinas:
+            g = us["grupo"]; tot_r = sum(x["cap"] for x in usinas if x["raiz"] == us["raiz"])
+            if g not in maior or tot_r > maior[g][1]:
+                maior[g] = (us["raiz"], tot_r)
+        for _, f in forn[~forn["raiz"].isin(raizes_us)].iterrows():
+            g = grupo_de(f["razao"])
+            if g in maior and f["anidro_vendido"] == f["anidro_vendido"]:
+                rz = maior[g][0]
+                forn_map[rz] = (forn_map.get(rz) or 0) + f["anidro_vendido"]
+                forn_via.setdefault(rz, []).append(f["razao"])
     ano_forn = None if forn is None else forn.attrs.get("ano")
     emp = {}
     for us in usinas:
@@ -596,6 +620,7 @@ def main():
         e["so_acucar"] = sum(1 for u in usinas if u["raiz"] == e["raiz"] and u["tipo"] == "acucar")
         e["ufs"] = sorted(e["ufs"]); e["tipo"] = "misto" if len(t) > 1 else next(iter(t))
         e["anidro_vendido"] = forn_map.get(e["raiz"])
+        e["anidro_via"] = forn_via.get(e["raiz"])
         exp = {}
         for us in usinas:
             if us["raiz"] != e["raiz"]:
