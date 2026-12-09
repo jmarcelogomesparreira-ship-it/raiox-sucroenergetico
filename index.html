@@ -251,7 +251,7 @@ const anoCheio = D.comex_ano_cheio || "2025";
 const anosCx = [...new Set(D.comex.map(r => r.ano))].sort();
 const tipoTag = t => `<span class="tag t-${t}">${t === "cana" ? "Cana" : t === "milho" ? "Milho" : t === "acucar" ? "Só açúcar" : "Cana + milho"}</span>`;
 const capTxt = u => u.tipo === "acucar" ? '<span style="color:var(--mut)">só açúcar</span>' : nf(u.cap);
-const nomeCurto = s => s.replace(/\b(S\/A|S\.A\.?|LTDA\.?|EM RECUPERA[ÇC][ÃA]O JUDICIAL|- EM RECUPERA[ÇC][ÃA]O JUDICIAL)\b/gi, "").replace(/[\s.\-]+$/, "").replace(/\s{2,}/g, " ").trim();
+const nomeCurto = s => s.replace(/\b(S\/A|S\.A\.?|LTDA\.?|EM RECUPERA[ÇC][ÃA]O JUDICIAL|- EM RECUPERA[ÇC][ÃA]O JUDICIAL)\b/gi, "").replace(/[\s.\-]+$/, "").replace(/^[\s.\-]+/, "").replace(/\s{2,}/g, " ").trim();
 let modo = "grupo";
 
 /* ---------- entidades (grupo ou CNPJ) ---------- */

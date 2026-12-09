@@ -14,7 +14,7 @@ Quem é quem no setor: onde fica cada usina, quanto etanol ela consegue produzir
 |---|---|
 | **Início** | Números do setor, as 15 maiores, frases automáticas, usinas a até 120 km de Iturama/MG e capacidade por estado |
 | **Ranking** | Todas as empresas, por grupo ou por CNPJ: usinas, estados, capacidade, anidro vendido, exportação estimada, receita e BNDES. Filtros e CSV |
-| **Usinas** | Mapa com as 370 usinas (cana × milho), com a lista do que aparece na tela |
+| **Usinas** | Mapa com as 382 usinas (cana, milho e só açúcar), com a lista do que aparece na tela |
 | **Empresa** | Ficha de cada grupo: unidades, capacidade desde 2018, exportação das cidades, balanço e operações do BNDES |
 | **Finanças** | Receita, EBITDA calculado, lucro e dívida líquida ÷ EBITDA de quem publica na CVM |
 | **Dinheiro** | BNDES para o setor por ano, maiores tomadores, todas as operações (com custo e prazo) e títulos no mercado (debêntures, CRA) |
@@ -39,11 +39,13 @@ Também tem tour guiado, botão **?** em cada quadro, central de ajuda com gloss
 | **Comex Stat (MDIC)** | Exportação de açúcar (SH4 1701) e etanol (SH4 2207) por município |
 | **CVM** — dados abertos | Balanços anuais (DFP) e ofertas públicas de títulos |
 | **BNDES** — dados abertos | Operações de financiamento não automáticas, com CNPJ |
+| **MAPA — SAPCANA** | Cadastro das usinas: tipo de produção (mista, etanol, açúcar) e as usinas que **só fazem açúcar**, que não estão na ANP. O site pede código de imagem, então o arquivo é baixado à mão e colocado em `dados/mapa/` (o coletor usa o mais recente) |
 | **Receita Federal** (via BrasilAPI) | Capital social, abertura e sede da matriz |
 | **IBGE** (lista kelvins/municipios-brasileiros) | Coordenadas das cidades |
 
 ## Limites (importante)
 
+- **Usinas só de açúcar** (12, como a Coruripe de Carneirinho/MG) vêm do MAPA e não têm capacidade de etanol.
 - **Capacidade não é produção.** A produção por usina não é pública; a ANP divulga só por estado. E a capacidade é só de etanol, sem o açúcar.
 - **Exportação por empresa é estimativa.** O Comex Stat não divulga exportação por empresa (sigilo fiscal), só por cidade da empresa exportadora. Quando a usina vende para uma trading, o valor cai na cidade da trading.
 - **Faturamento só de quem é companhia aberta na CVM.** A maioria das usinas é fechada.
