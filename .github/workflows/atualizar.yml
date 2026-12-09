@@ -1,0 +1,28 @@
+name: Atualizar dados
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 10 12 * *"   # dia 12 de cada mês, 07:17 (Brasília)
+
+permissions:
+  contents: write
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas openpyxl
+      - run: python coletar.py
+      - name: Gravar dados
+        run: |
+          git config user.name "robo-raiox"
+          git config user.email "robo-raiox@users.noreply.github.com"
+          git add dados/dados.js dados/dados.json dados/*.csv dados/cnpj_cache.json
+          git commit -m "Dados atualizados $(date +'%d/%m/%Y')" || echo "nada novo"
+          git push
