@@ -159,11 +159,11 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
 <!-- FINANÇAS -->
 <section class="tela" id="t-financas">
   <div class="grid g2">
-    <div class="card"><h3>Receita líquida por safra <small>R$ bilhões</small><button class="q" data-h="financas">?</button></h3><div class="cx"><canvas id="gRec"></canvas></div></div>
+    <div class="card"><h3>Receita líquida por ano <small>R$ bilhões</small><button class="q" data-h="financas">?</button></h3><div class="cx"><canvas id="gRec"></canvas></div></div>
     <div class="card"><h3>Dívida líquida ÷ EBITDA <small>quanto maior, mais apertado</small><button class="q" data-h="alav">?</button></h3><div class="cx"><canvas id="gAlav"></canvas></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Quem publica balanço<button class="q" data-h="financas">?</button></h3><div class="rolar"><table class="tab" id="tFin"></table></div>
-    <div class="aviso">Só aparecem as empresas registradas na CVM (companhias abertas). A maioria das usinas é fechada e não tem obrigação de publicar balanço em base pública. EBITDA aqui é <b>calculado</b>: EBIT + depreciação/amortização da DFC, sem ajustes. Pode ficar diferente do "EBITDA ajustado" que a empresa divulga.</div></div>
+    <div class="aviso">Só aparecem as empresas registradas na CVM (companhias abertas). A maioria das usinas é fechada e não tem obrigação de publicar balanço em base pública. EBITDA aqui é <b>calculado</b>: EBIT + depreciação/amortização da DFC, sem ajustes (baixas contábeis grandes, como impairment, puxam o número para baixo). Caramuru e Três Tentos são <b>diversificadas</b>: a receita inclui grãos e óleo, não só etanol. Pode ficar diferente do "EBITDA ajustado" que a empresa divulga.</div></div>
 </section>
 
 <!-- DINHEIRO -->
@@ -294,6 +294,7 @@ function chart(id, cfg) {
   const c = document.getElementById(id); if (!c) return;
   Chart.defaults.color = css("--mut"); Chart.defaults.borderColor = css("--line"); Chart.defaults.font.family = "system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
   cfg.options = Object.assign({responsive: true, maintainAspectRatio: false, interaction: {mode: "index", intersect: false}, plugins: {legend: {labels: {boxWidth: 12}}}}, cfg.options || {});
+  if (cfg.options.indexAxis === "y") { cfg.options.scales = cfg.options.scales || {}; cfg.options.scales.y = Object.assign({}, cfg.options.scales.y, {ticks: Object.assign({autoSkip: false}, (cfg.options.scales.y || {}).ticks)}); }
   graf[id] = new Chart(c, cfg);
   return graf[id];
 }
@@ -443,18 +444,19 @@ function desenharFicha(chave, m) {
   $("#fFin").innerHTML = fin.length ? tabelaFin(fin) : `<div class="vazio">Não é companhia aberta na CVM, então não há balanço em base pública.</div>`;
   $("#fBndes").innerHTML = ops.length ? `<div class="rolar" style="max-height:340px"><table class="tab"><tr><th>Data</th><th>Projeto</th><th class="n">Contratado</th><th>Custo</th></tr>${ops.sort((a, b) => b.data.localeCompare(a.data)).map(o => `<tr><td>${o.data.split("-").reverse().join("/")}</td><td><small>${esc(o.projeto)}</small></td><td class="n">${brl(o.contratado)}</td><td><small>${esc(o.custo || "")} ${o.juros != null ? "+ " + nf(o.juros, 2) + "%" : ""}</small></td></tr>`).join("")}</table></div>` : `<div class="vazio">Nenhuma operação não automática do BNDES com esses CNPJs.</div>`;
 }
+const DIVERS = /CARAMURU|TR[ÊE]S TENTOS/i;
 function tabelaFin(fin) {
   return `<div class="rolar"><table class="tab"><tr><th>Empresa</th><th>Safra/ano</th><th class="n">Receita</th><th class="n">EBITDA calc.</th><th class="n">Margem</th><th class="n">Lucro</th><th class="n">Dívida líquida</th><th class="n">DL/EBITDA</th></tr>` +
-    fin.slice().sort((a, b) => a.nome.localeCompare(b.nome) || b.fim.localeCompare(a.fim)).map(f => `<tr><td>${esc(nomeCurto(f.nome))}</td><td>${f.periodo}</td><td class="n">${brl(f.receita)}</td><td class="n">${brl(f.ebitda)}</td><td class="n">${f.receita && f.ebitda != null ? nf(f.ebitda / f.receita * 100, 1) + "%" : "—"}</td><td class="n" style="color:${f.lucro < 0 ? "var(--bad)" : "inherit"}">${brl(f.lucro)}</td><td class="n">${brl(f.divida_liquida)}</td><td class="n">${f.ebitda > 0 ? nf(f.divida_liquida / f.ebitda, 1) + "x" : "—"}</td></tr>`).join("") + `</table></div>`;
+    fin.slice().sort((a, b) => a.nome.localeCompare(b.nome) || b.fim.localeCompare(a.fim)).map(f => `<tr><td>${esc(nomeCurto(f.nome))}${DIVERS.test(f.nome) ? ' <span class="tag t-est" title="A receita inclui grãos, óleo e outros negócios além do etanol">diversificada</span>' : ""}</td><td>${f.periodo}</td><td class="n">${brl(f.receita)}</td><td class="n">${brl(f.ebitda)}</td><td class="n">${f.receita && f.ebitda != null ? nf(f.ebitda / f.receita * 100, 1) + "%" : "—"}</td><td class="n" style="color:${f.lucro < 0 ? "var(--bad)" : "inherit"}">${brl(f.lucro)}</td><td class="n">${brl(f.divida_liquida)}</td><td class="n">${f.ebitda > 0 ? nf(f.divida_liquida / f.ebitda, 1) + "x" : "—"}</td></tr>`).join("") + `</table></div>`;
 }
 
 /* ---------- FINANÇAS ---------- */
 function telaFinancas() {
   const nomes = [...new Set(D.financas.map(f => nomeCurto(f.nome)))];
-  const per = [...new Set(D.financas.map(f => f.periodo))].sort();
+  const per = [...new Set(D.financas.map(f => f.fim.slice(0, 4)))].sort();
   const cores = [css("--pri"), css("--cana"), css("--azul"), css("--milho"), "#7c3aed", "#0891b2", "#be185d"];
-  const ds = (fn) => nomes.map((n, i) => ({label: n, data: per.map(p => { const f = D.financas.find(x => nomeCurto(x.nome) === n && x.periodo === p); return f ? fn(f) : null; }), backgroundColor: cores[i % cores.length], borderColor: cores[i % cores.length], spanGaps: true}));
-  chart("gRec", {type: "bar", data: {labels: per, datasets: ds(f => f.receita / 1e9)}, options: {plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": R$ " + nf(c.raw, 2) + " bi"}}}}});
+  const ds = (fn) => nomes.map((n, i) => ({label: n, data: per.map(p => { const f = D.financas.find(x => nomeCurto(x.nome) === n && x.fim.slice(0, 4) === p); return f ? fn(f) : null; }), backgroundColor: cores[i % cores.length], borderColor: cores[i % cores.length], spanGaps: true}));
+  chart("gRec", {type: "bar", data: {labels: per, datasets: ds(f => f.receita / 1e9)}, options: {scales: {y: {type: "logarithmic", title: {display: true, text: "R$ bi (escala log)"}, ticks: {callback: v => [0.5, 1, 2, 5, 10, 20, 50, 100].includes(+v) ? v : ""}}, x: {title: {display: true, text: "ano em que o balanço fechou (safra 2024/25 = 2025)"}}}, plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": R$ " + nf(c.raw, 2) + " bi"}}}}});
   chart("gAlav", {type: "line", data: {labels: per, datasets: ds(f => f.ebitda > 0 ? f.divida_liquida / f.ebitda : null).map(d => ({...d, backgroundColor: "transparent", tension: .2}))}, options: {plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": " + nf(c.raw, 1) + "x"}}}}});
   $("#tFin").innerHTML = D.financas.length ? tabelaFin(D.financas).replace(/^<div class="rolar">|<\/div>$/g, "") : `<tr><td class="vazio">Sem balanços nesta coleta.</td></tr>`;
 }

@@ -210,7 +210,7 @@ def anp():
         forn.attrs["ano"] = ano_ref
         print(f"  fornecedores de anidro: {len(forn)} (ano {ano_ref}), aba {abas[-1]}")
     except Exception as e:
-        import traceback; traceback.print_exc(); aviso(f"ANP fornecedores de anidro: {e}")
+        aviso(f"ANP fornecedores de anidro: {e}")
     return cap, mp, pr, forn
 
 
@@ -359,8 +359,9 @@ def cvm_ofertas(raizes_anp, nomes_fortes):
         m = r.isin(raizes_anp)
         # CRA: o emissor é a securitizadora; procuramos o nome da usina no texto da oferta
         texto = df.fillna("").astype(str).agg(" ".join, axis=1).map(norm)
+        agro = df[ctipo[0]].fillna("").str.upper().str.contains("AGRONEG|CRA|CDCA|PRODUTO RURAL", regex=True) if ctipo else pd.Series(False, index=df.index)
         for nome, rz in nomes_fortes:
-            m = m | texto.str.contains(r"\b" + nome + r"\b", regex=True)
+            m = m | (agro & texto.str.contains(r"\b" + nome + r"\b", regex=True))
         sel = df[m]
         for i, x in sel.iterrows():
             rz = raiz(x[ccnpj[0]])
