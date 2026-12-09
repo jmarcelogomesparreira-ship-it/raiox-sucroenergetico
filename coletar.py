@@ -214,6 +214,26 @@ def anp():
     return cap, mp, pr, forn
 
 
+# ------------------------------------------------------------------ MAPA (SAPCANA)
+def mapa():
+    """Cadastro de usinas do MAPA (SAPCANA). O site pede código de imagem, então o arquivo
+    é baixado à mão e colocado em dados/mapa/ (usa o mais recente pelo nome)."""
+    arqs = sorted((D / "mapa").glob("*.xls*"))
+    if not arqs:
+        aviso("MAPA: nenhum arquivo em dados/mapa/ (usinas só de açúcar ficam de fora)")
+        return None
+    df = pd.read_excel(arqs[-1], header=0, dtype=str)
+    df = df.iloc[:, :11]
+    df.columns = ["tot", "totuf", "uf", "cod", "fantasia", "razao", "cidade", "cnpj", "cep", "data", "producao"]
+    df = df[df["uf"].fillna("").str.len() == 2].copy()
+    df["cnpj"] = df["cnpj"].str.replace(r"\D", "", regex=True).str.zfill(14)
+    df.attrs["arquivo"] = arqs[-1].name
+    m = re.search(r"(\d{2})(\d{2})(\d{4})", arqs[-1].name)
+    df.attrs["data"] = f"{m.group(1)}/{m.group(2)}/{m.group(3)}" if m else ""
+    print(f"  MAPA: {len(df)} unidades ({arqs[-1].name})")
+    return df
+
+
 # ------------------------------------------------------------------ MUNICÍPIOS
 def municipios():
     b = baixar("municipios.csv", "https://raw.githubusercontent.com/kelvins/municipios-brasileiros/main/csv/municipios.csv")
@@ -477,6 +497,32 @@ def main():
                        "hist": [float(hist.loc[x["cnpj"], m]) if x["cnpj"] in hist.index else 0 for m in marcos],
                        "desde": primeira.get(x["cnpj"]), "rj": bool(re.search(r"RECUPERA", norm(x["razao"])))})
 
+    # MAPA: tipo de produção das usinas da ANP + usinas só de açúcar (fora da ANP)
+    mp_df = mapa()
+    mapa_info = {}
+    if mp_df is not None:
+        prod = dict(zip(mp_df["cnpj"], mp_df["producao"].fillna("")))
+        for us in usinas:
+            us["mapa"] = prod.get(us["cnpj"])
+        anp_cnpjs = {us["cnpj"] for us in usinas}
+        so_acucar = mp_df[(mp_df["producao"] == "Açúcar") & ~mp_df["cnpj"].isin(anp_cnpjs)]
+        mun_uf = mun.groupby("uf")
+        for _, x in so_acucar.iterrows():
+            ch = norm(x["cidade"]) + "|" + x["uf"]
+            achou = mun[mun["chave"] == ch]
+            if achou.empty:   # nome cortado no relatório (ex.: "Santo Antônio do")
+                achou = mun[(mun["uf"] == x["uf"]) & mun["chave"].str.startswith(norm(x["cidade"]))]
+            mm = achou.iloc[0] if len(achou) else None
+            usinas.append({"cnpj": x["cnpj"], "raiz": x["cnpj"][:8], "razao": str(x["razao"]).strip(), "grupo": grupo_de(x["razao"]), "tipo": "acucar",
+                           "mun": mm["nome"] if mm is not None else str(x["cidade"]).title(), "uf": x["uf"], "ibge": mm["codigo_ibge"] if mm is not None else None,
+                           "lat": round(mm["latitude"], 4) if mm is not None else None, "lon": round(mm["longitude"], 4) if mm is not None else None,
+                           "anidro": 0, "hidratado": 0, "cap": 0, "hist": [0] * len(marcos), "desde": None, "rj": bool(re.search(r"RECUPERA", norm(x["razao"]))),
+                           "mapa": "Açúcar", "fantasia": str(x["fantasia"]).strip(), "fonte": "MAPA"})
+        mapa_info = {"arquivo": mp_df.attrs.get("arquivo"), "data": mp_df.attrs.get("data"), "total": len(mp_df),
+                     "na_anp": int(mp_df["cnpj"].isin(anp_cnpjs).sum()), "so_acucar": len(so_acucar),
+                     "por_tipo": mp_df["producao"].fillna("não informado").value_counts().to_dict()}
+        print(f"  MAPA: {len(so_acucar)} usinas só de açúcar incluídas")
+
     # exportação atribuída à cidade da usina (rateio pela capacidade de cana quando há mais de uma)
     cx_mun = {}
     if not cx.empty:
@@ -489,8 +535,14 @@ def main():
         por_cidade.setdefault(ch, []).append(us)
     for ch, lst in por_cidade.items():
         tot = sum(x["cap"] for x in lst if x["tipo"] == "cana") or sum(x["cap"] for x in lst) or 1
+        acu = [y for y in lst if y["tipo"] in ("cana", "acucar")]
         for x in lst:
-            peso = (x["cap"] if x["tipo"] == "cana" else 0) / tot if any(y["tipo"] == "cana" for y in lst) else x["cap"] / tot
+            if any(y["tipo"] == "acucar" for y in lst):
+                peso = (1 / len(acu)) if x in acu else 0
+            elif any(y["tipo"] == "cana" for y in lst):
+                peso = (x["cap"] if x["tipo"] == "cana" else 0) / tot
+            else:
+                peso = x["cap"] / tot
             x["divide_cidade"] = len(lst)
             x["peso_export"] = round(peso, 4)
 
@@ -507,7 +559,9 @@ def main():
     ultimo_ano_cx = str(max(cx["ano"])) if not cx.empty else None
     ano_cheio_cx = str(max(a for a in cx["ano"].unique() if (cx_ate is None or str(a) < cx_ate[:4]) )) if not cx.empty else None
     for e in emp.values():
-        e["ufs"] = sorted(e["ufs"]); e["tipo"] = "misto" if len(e["tipo"]) > 1 else next(iter(e["tipo"]))
+        t = e["tipo"] - {"acucar"} if e["tipo"] - {"acucar"} else e["tipo"]
+        e["so_acucar"] = sum(1 for u in usinas if u["raiz"] == e["raiz"] and u["tipo"] == "acucar")
+        e["ufs"] = sorted(e["ufs"]); e["tipo"] = "misto" if len(t) > 1 else next(iter(t))
         e["anidro_vendido"] = forn_map.get(e["raiz"])
         exp = {}
         for us in usinas:
@@ -592,7 +646,7 @@ def main():
         "producao_uf": prod.round(0).to_dict("records"),
         "materia_prima": mat.round(0).to_dict("records"),
         "comex": comex_out,
-        "financas": fin, "bndes": ops, "ofertas": ofertas,
+        "financas": fin, "bndes": ops, "ofertas": ofertas, "mapa": mapa_info,
         "fornecedores": [] if forn is None else forn.to_dict("records"),
         "avisos": AVISOS,
     }

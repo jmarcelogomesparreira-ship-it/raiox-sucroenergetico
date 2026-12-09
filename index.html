@@ -50,7 +50,7 @@ input[type=search]{min-width:220px}
 .tab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.tab tr:hover td{background:var(--pri-soft)}.tab td.n,.tab th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tab tr.clic{cursor:pointer}.rolar{max-height:560px;overflow:auto}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
-.t-cana{background:#ecfccb;color:#3f6212}.t-milho{background:#fef3c7;color:#92400e}.t-misto{background:#e0e7ff;color:#3730a3}.t-rj{background:#fee2e2;color:#991b1b}.t-est{background:#f1f5f9;color:#475569}
+.t-cana{background:#ecfccb;color:#3f6212}.t-acucar{background:#dbeafe;color:#1e40af}[data-tema=escuro] .t-acucar{background:#172554;color:#bfdbfe}.t-milho{background:#fef3c7;color:#92400e}.t-misto{background:#e0e7ff;color:#3730a3}.t-rj{background:#fee2e2;color:#991b1b}.t-est{background:#f1f5f9;color:#475569}
 [data-tema=escuro] .t-cana{background:#1f2e0b;color:#bef264}[data-tema=escuro] .t-milho{background:#3a2a07;color:#fde68a}[data-tema=escuro] .t-misto{background:#1e2250;color:#c7d2fe}[data-tema=escuro] .t-rj{background:#3d1212;color:#fecaca}[data-tema=escuro] .t-est{background:#1f2933;color:#cbd5e1}
 .cx{height:300px;position:relative}.cx.alto{height:380px}.cx.baixo{height:220px}
 #mapa{height:540px;border-radius:12px;z-index:1}
@@ -113,7 +113,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
     <div class="barra">
       <span class="chip on" data-modo="grupo">Por grupo</span><span class="chip" data-modo="cnpj">Por CNPJ</span>
       <select id="rUF"><option value="">Todos os estados</option></select>
-      <select id="rTipo"><option value="">Cana e milho</option><option value="cana">Só cana</option><option value="milho">Só milho</option></select>
+      <select id="rTipo"><option value="">Todos os tipos</option><option value="cana">Cana</option><option value="milho">Milho</option><option value="acucar">Só açúcar</option></select>
       <select id="rOrd">
         <option value="cap">Ordenar: capacidade</option><option value="unidades">Ordenar: nº de usinas</option><option value="anidro_vendido">Ordenar: etanol anidro vendido</option>
         <option value="acucar">Ordenar: exportação de açúcar (estim.)</option><option value="receita">Ordenar: receita (quem publica)</option><option value="bndes">Ordenar: BNDES contratado</option>
@@ -131,8 +131,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
   <div class="grid g21">
     <div class="card"><h3>Mapa das usinas <small>tamanho = capacidade</small><button class="q" data-h="mapa">?</button></h3>
       <div class="barra"><select id="mUF"><option value="">Brasil inteiro</option></select>
-        <select id="mTipo"><option value="">Cana e milho</option><option value="cana">Só cana</option><option value="milho">Só milho</option></select>
-        <span class="legenda"><span><i style="background:var(--cana)"></i>Cana</span><span><i style="background:var(--milho)"></i>Milho</span></span></div>
+        <select id="mTipo"><option value="">Todos os tipos</option><option value="cana">Cana</option><option value="milho">Milho</option><option value="acucar">Só açúcar</option></select>
+        <span class="legenda"><span><i style="background:var(--cana)"></i>Cana</span><span><i style="background:var(--milho)"></i>Milho</span><span><i style="background:var(--azul)"></i>Só açúcar (MAPA)</span></span></div>
       <div id="mapa"></div></div>
     <div class="card"><h3>Usinas na tela <small id="mConta"></small></h3><div class="rolar" style="max-height:600px"><table class="tab" id="tUsinas"></table></div></div>
   </div>
@@ -216,7 +216,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
   <div class="card" style="margin-top:14px"><h3>Limites dos dados (leia antes de tirar conclusão)</h3>
     <ul>
       <li><b>Capacidade não é produção.</b> A ANP publica a capacidade autorizada por usina (m³ de etanol por dia). A produção por usina não é pública; só por estado.</li>
-      <li><b>Açúcar fica de fora da capacidade.</b> A capacidade da ANP é só de etanol. Usina muito açucareira pode parecer menor do que é.</li>
+      <li><b>Açúcar fica de fora da capacidade.</b> A capacidade da ANP é só de etanol. Usina muito açucareira pode parecer menor do que é. As usinas que <b>só fazem açúcar</b> não estão na ANP; elas vêm do cadastro do MAPA (SAPCANA), aparecem como "Só açúcar" e não têm capacidade. O site do MAPA pede código de imagem, então esse arquivo é atualizado à mão.</li>
       <li><b>Exportação por empresa é estimativa.</b> O dado oficial é por cidade da empresa exportadora. Quando duas usinas dividem a cidade, o valor é rateado pela capacidade.</li>
       <li><b>Faturamento só de quem publica.</b> Só companhias registradas na CVM. As outras ficam com "não publica".</li>
       <li><b>BNDES:</b> só operações diretas e indiretas não automáticas (as maiores, com CNPJ). Valores nominais, sem correção pela inflação.</li>
@@ -249,7 +249,8 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const mesTxt = ym => { if (!ym) return ""; const M = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"]; return M[+ym.slice(5,7)-1] + "/" + ym.slice(0,4); };
 const anoCheio = D.comex_ano_cheio || "2025";
 const anosCx = [...new Set(D.comex.map(r => r.ano))].sort();
-const tipoTag = t => `<span class="tag t-${t}">${t === "cana" ? "Cana" : t === "milho" ? "Milho" : "Cana + milho"}</span>`;
+const tipoTag = t => `<span class="tag t-${t}">${t === "cana" ? "Cana" : t === "milho" ? "Milho" : t === "acucar" ? "Só açúcar" : "Cana + milho"}</span>`;
+const capTxt = u => u.tipo === "acucar" ? '<span style="color:var(--mut)">só açúcar</span>' : nf(u.cap);
 const nomeCurto = s => s.replace(/\b(S\/A|S\.A\.?|LTDA\.?|EM RECUPERA[ÇC][ÃA]O JUDICIAL|- EM RECUPERA[ÇC][ÃA]O JUDICIAL)\b/gi, "").replace(/[\s.\-]+$/, "").replace(/\s{2,}/g, " ").trim();
 let modo = "grupo";
 
@@ -265,7 +266,7 @@ function entidades(m) {
     x.bndes_contratado += e.bndes_contratado; x.bndes_ops += e.bndes_ops; x.ofertas += e.ofertas; x.hist = x.hist.map((v, i) => v + e.hist[i]);
     for (const [a, d] of Object.entries(e.export || {})) { const t = x.export[a] ??= {acucar: 0, etanol: 0, acucar_kg: 0}; t.acucar += d.acucar; t.etanol += d.etanol; t.acucar_kg += d.acucar_kg; }
   }
-  return Object.values(g).map(x => ({...x, ufs: [...x.ufs].sort(), tipo: x.tipos.has("cana") && x.tipos.has("milho") ? "misto" : [...x.tipos][0]}));
+  return Object.values(g).map(x => { const t = new Set(x.tipos); if (t.size > 1) t.delete("acucar"); return {...x, ufs: [...x.ufs].sort(), tipo: t.has("cana") && t.has("milho") ? "misto" : [...t][0]}; });
 }
 const expA = (e, a = anoCheio) => (e.export && e.export[a]) ? e.export[a].acucar : 0;
 const usinasDe = e => D.usinas.filter(u => e.raizes.includes(u.raiz));
@@ -311,7 +312,7 @@ function telaInicio() {
   const exUsinas = cidadesComUsina(anoCheio, "1701");
   const totUs = exUsinas.reduce((s, c) => s + c.fob, 0), qtdEx = exUsinas.filter(c => c.fob > 0).length;
   const k = [
-    ["Usinas em operação", nf(D.usinas.length), `${nf(new Set(D.usinas.map(u => u.raiz)).size)} CNPJs · ${nf(ents.length)} grupos`, dez.map(r => (r.n_cana || 0) + (r.n_milho || 0)), css("--pri")],
+    ["Usinas em operação", nf(D.usinas.length), `${nf(D.usinas.filter(u => u.tipo !== "acucar").length)} com etanol + ${nf(D.usinas.filter(u => u.tipo === "acucar").length)} só açúcar · ${nf(ents.length)} grupos`, dez.map(r => (r.n_cana || 0) + (r.n_milho || 0)), css("--pri")],
     ["Capacidade de etanol", nf(capT / 1000, 1) + " mil m³/dia", `= ${nf(capT * 1000 / 1e6, 0)} milhões de litros por dia`, dez.map(r => (r.cana || 0) + (r.milho || 0)), css("--cana")],
     ["Fatia do milho", nf(capM / capT * 100, 1) + "%", `da capacidade (${nf(D.usinas.filter(u => u.tipo === "milho").length)} usinas)`, dez.map(r => (r.milho || 0) / ((r.cana || 0) + (r.milho || 0)) * 100), css("--milho")],
     ["Açúcar exportado das cidades com usina", usd(totUs), `${anoCheio} · ${qtdEx} de ${exUsinas.length} cidades exportaram`, anosCx.filter(a => a <= +anoCheio).map(a => cidadesComUsina(String(a), "1701").reduce((s, c) => s + c.fob, 0)), css("--azul")]];
@@ -341,7 +342,7 @@ function telaInicio() {
   const it = D.usinas.find(u => u.mun === "Iturama") || {lat: -19.7276, lon: -50.1966};
   const perto = D.usinas.filter(u => u.lat).map(u => ({...u, km: dist(it.lat ?? -19.7276, it.lon ?? -50.1966, u.lat, u.lon)})).filter(u => u.km <= 120).sort((a, b) => b.cap - a.cap);
   $("#regiao").innerHTML = `<div class="rolar" style="max-height:300px"><table class="tab"><tr><th>Usina</th><th>Cidade</th><th class="n">Distância</th><th class="n">Capacidade</th><th class="n">Açúcar exportado (${anoCheio})</th></tr>` +
-    perto.map(u => `<tr class="clic" onclick="abrirEmpresa('${u.raiz}','cnpj')"><td>${esc(nomeCurto(u.razao))}<br><small>${tipoTag(u.tipo)}</small></td><td>${esc(u.mun)}/${u.uf}</td><td class="n">${nf(u.km)} km</td><td class="n">${m3(u.cap)}</td><td class="n">${usd(expCidade(u, anoCheio))}${u.divide_cidade > 1 ? "*" : ""}</td></tr>`).join("") + `</table></div><div class="aviso">Distância em linha reta a partir de Iturama. A exportação é da cidade inteira${perto.some(u => u.divide_cidade > 1) ? " (* cidade com mais de uma usina)" : ""}.</div>`;
+    perto.map(u => `<tr class="clic" onclick="abrirEmpresa('${u.raiz}','cnpj')"><td>${esc(nomeCurto(u.razao))}<br><small>${tipoTag(u.tipo)}</small></td><td>${esc(u.mun)}/${u.uf}</td><td class="n">${nf(u.km)} km</td><td class="n">${u.tipo === "acucar" ? capTxt(u) : m3(u.cap)}</td><td class="n">${usd(expCidade(u, anoCheio))}${u.divide_cidade > 1 ? "*" : ""}</td></tr>`).join("") + `</table></div><div class="aviso">Distância em linha reta a partir de Iturama. A exportação é da cidade inteira${perto.some(u => u.divide_cidade > 1) ? " (* cidade com mais de uma usina)" : ""}.</div>`;
   // UF
   chart("gUF", {type: "bar", data: {labels: rkUF.map(x => x[0]), datasets: [{label: "m³/dia", data: rkUF.map(x => x[1]), backgroundColor: rkUF.map(x => x[0] === "MG" ? css("--pri") : css("--cana") + "cc")}]}, options: {plugins: {legend: {display: false}}}});
   $("#lblUlt").textContent = "· " + mesTxt(D.anp_ultimo);
@@ -369,13 +370,13 @@ function desenharRanking() {
   const uf = $("#rUF").value, tipo = $("#rTipo").value, ord = $("#rOrd").value, q = norm($("#rBusca").value);
   let ents = entidades(modo);
   if (uf) ents = ents.filter(e => e.ufs.includes(uf));
-  if (tipo) ents = ents.filter(e => e.tipo === tipo || (e.tipo === "misto"));
+  if (tipo === "acucar") ents = ents.filter(e => usinasDe(e).some(u => u.tipo === "acucar")); else if (tipo) ents = ents.filter(e => e.tipo === tipo || e.tipo === "misto");
   if (q) ents = ents.filter(e => norm(e.titulo + " " + (e.nomes || [e.nome]).join(" ") + " " + usinasDe(e).map(u => u.mun).join(" ")).includes(q));
   const val = {cap: e => e.cap, unidades: e => e.unidades * 1e6 + e.cap, anidro_vendido: e => e.anidro_vendido ?? -1, acucar: e => expA(e), receita: e => e.receita ?? -1, bndes: e => e.bndes_contratado};
   ents.sort((a, b) => val[ord](b) - val[ord](a));
   rankAtual = ents;
   $("#tRank").innerHTML = `<tr><th>#</th><th>Empresa</th><th class="n">Usinas</th><th>Estados</th><th class="n">Capacidade (m³/dia)</th><th class="n">Anidro vendido ${D.anidro_ano || ""} (m³)</th><th class="n">Exporta açúcar? (${anoCheio})</th><th class="n">Receita líquida</th><th class="n">BNDES contratado*</th></tr>` +
-    ents.map((e, i) => { const ex = expA(e); return `<tr class="clic" onclick="abrirEmpresa('${esc(e.chave)}','${modo}')"><td class="pos">${i + 1}</td><td><b>${esc(e.titulo)}</b> ${tipoTag(e.tipo)} ${e.rj ? '<span class="tag t-rj">RJ</span>' : ""}${modo === "grupo" && e.raizes.length > 1 ? `<br><small style="color:var(--mut)">${e.raizes.length} CNPJs</small>` : ""}</td><td class="n">${e.unidades}</td><td>${e.ufs.join(", ")}</td><td class="n">${nf(e.cap)}</td><td class="n">${e.anidro_vendido != null ? nf(e.anidro_vendido) : "—"}</td><td class="n">${ex > 0 ? '<span class="tag t-est">estim.</span> ' + usd(ex) : '<span style="color:var(--mut)">não registrado</span>'}</td><td class="n">${e.receita != null ? brl(e.receita) + `<br><small>${e.receita_periodo}</small>` : '<span style="color:var(--mut)">não publica</span>'}</td><td class="n">${e.bndes_contratado ? brl(e.bndes_contratado) : "—"}</td></tr>`; }).join("");
+    ents.map((e, i) => { const ex = expA(e); return `<tr class="clic" onclick="abrirEmpresa('${esc(e.chave)}','${modo}')"><td class="pos">${i + 1}</td><td><b>${esc(e.titulo)}</b> ${tipoTag(e.tipo)} ${e.rj ? '<span class="tag t-rj">RJ</span>' : ""}${modo === "grupo" && e.raizes.length > 1 ? `<br><small style="color:var(--mut)">${e.raizes.length} CNPJs</small>` : ""}</td><td class="n">${e.unidades}${(e.so_acucar || usinasDe(e).filter(u => u.tipo === "acucar").length) ? `<br><small style="color:var(--mut)">${usinasDe(e).filter(u => u.tipo === "acucar").length} só açúcar</small>` : ""}</td><td>${e.ufs.join(", ")}</td><td class="n">${nf(e.cap)}</td><td class="n">${e.anidro_vendido != null ? nf(e.anidro_vendido) : "—"}</td><td class="n">${ex > 0 ? '<span class="tag t-est">estim.</span> ' + usd(ex) : '<span style="color:var(--mut)">não registrado</span>'}</td><td class="n">${e.receita != null ? brl(e.receita) + `<br><small>${e.receita_periodo}</small>` : '<span style="color:var(--mut)">não publica</span>'}</td><td class="n">${e.bndes_contratado ? brl(e.bndes_contratado) : "—"}</td></tr>`; }).join("");
   $("#avRank").innerHTML = `${ents.length} ${modo === "grupo" ? "grupos" : "empresas (CNPJ raiz)"}. Capacidade de etanol da ANP em ${mesTxt(D.anp_ultimo)}. "Anidro vendido" = etanol anidro vendido às distribuidoras em ${D.anidro_ano} (relatório da ANP; cooperativas e tradings como a Copersucar vendem em nome de várias usinas, então nem toda usina aparece). "Exporta açúcar?" = exportação registrada nas cidades das usinas (estimativa, veja a aba Exportação). *BNDES: soma de todos os contratos desde 2002, em valores da época.`;
 }
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
@@ -396,8 +397,8 @@ function desenharMapa() {
   camada.clearLayers();
   const lst = D.usinas.filter(u => u.lat && (!uf || u.uf === uf) && (!tipo || u.tipo === tipo));
   lst.sort((a, b) => b.cap - a.cap).forEach(u => {
-    const c = L.circleMarker([u.lat + (Math.random() - .5) * .02, u.lon + (Math.random() - .5) * .02], {radius: 3 + Math.sqrt(u.cap) / 6, color: "#fff", weight: 1, fillColor: u.tipo === "milho" ? css("--milho") : css("--cana"), fillOpacity: .78});
-    c.bindPopup(`<b>${esc(nomeCurto(u.razao))}</b><br>${esc(u.mun)}/${u.uf} · ${u.tipo === "milho" ? "milho" : "cana"}<br>Capacidade: <b>${m3(u.cap)}</b><br>Anidro ${nf(u.anidro)} · Hidratado ${nf(u.hidratado)}<br>Açúcar exportado pela cidade (${anoCheio}): ${usd(expCidade(u, anoCheio))}<br><a href="#" onclick="abrirEmpresa('${u.raiz}','cnpj');return false">Abrir ficha →</a>`);
+    const c = L.circleMarker([u.lat + (Math.random() - .5) * .02, u.lon + (Math.random() - .5) * .02], {radius: u.tipo === "acucar" ? 7 : 3 + Math.sqrt(u.cap) / 6, color: "#fff", weight: 1, fillColor: u.tipo === "milho" ? css("--milho") : u.tipo === "acucar" ? css("--azul") : css("--cana"), fillOpacity: .8});
+    c.bindPopup(`<b>${esc(nomeCurto(u.razao))}</b><br>${esc(u.mun)}/${u.uf} · ${u.tipo === "milho" ? "milho" : u.tipo === "acucar" ? "só açúcar (cadastro do MAPA)" : "cana"}${u.mapa && u.tipo !== "acucar" ? " · MAPA: " + esc(u.mapa) : ""}<br>${u.tipo === "acucar" ? "Não produz etanol (fora da lista da ANP)" : `Capacidade: <b>${m3(u.cap)}</b><br>Anidro ${nf(u.anidro)} · Hidratado ${nf(u.hidratado)}`}<br>Açúcar exportado pela cidade (${anoCheio}): ${usd(expCidade(u, anoCheio))}<br><a href="#" onclick="abrirEmpresa('${u.raiz}','cnpj');return false">Abrir ficha →</a>`);
     c._u = u; camada.addLayer(c);
   });
   if (uf && lst.length) mapa.fitBounds(L.latLngBounds(lst.map(u => [u.lat, u.lon])).pad(.15)); else if (!uf) mapa.setView([-17.5, -49], 5);
@@ -408,7 +409,7 @@ function listarUsinas() {
   camada.eachLayer(l => { if (b.contains(l.getLatLng())) us.push(l._u); });
   us.sort((a, b) => b.cap - a.cap);
   $("#mConta").textContent = `· ${us.length} usinas`;
-  $("#tUsinas").innerHTML = `<tr><th>Usina</th><th>Cidade</th><th class="n">m³/dia</th></tr>` + us.map(u => `<tr class="clic" onclick="abrirEmpresa('${u.raiz}','cnpj')"><td>${esc(nomeCurto(u.razao))}<br><small>${tipoTag(u.tipo)}</small></td><td>${esc(u.mun)}/${u.uf}</td><td class="n">${nf(u.cap)}</td></tr>`).join("");
+  $("#tUsinas").innerHTML = `<tr><th>Usina</th><th>Cidade</th><th class="n">m³/dia</th></tr>` + us.map(u => `<tr class="clic" onclick="abrirEmpresa('${u.raiz}','cnpj')"><td>${esc(nomeCurto(u.razao))}<br><small>${tipoTag(u.tipo)}</small></td><td>${esc(u.mun)}/${u.uf}</td><td class="n">${capTxt(u)}</td></tr>`).join("");
 }
 
 /* ---------- EMPRESA ---------- */
@@ -440,7 +441,7 @@ function desenharFicha(chave, m) {
   chart("gFExp", {type: "bar", data: {labels: anosCx.map(String), datasets: [{label: "Açúcar (US$)", data: anosCx.map(a => e.export?.[a]?.acucar || 0), backgroundColor: css("--azul")}, {label: "Etanol (US$)", data: anosCx.map(a => e.export?.[a]?.etanol || 0), backgroundColor: css("--milho")}]},
     options: {scales: {x: {stacked: true}, y: {stacked: true, ticks: {callback: v => usd(v)}}}, plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": " + usd(c.raw)}}}}});
   $("#tFUn").innerHTML = `<tr><th>Usina</th><th>Cidade</th><th class="n">Anidro</th><th class="n">Hidratado</th><th class="n">Total (m³/dia)</th><th>Na ANP desde</th><th class="n">Açúcar exportado pela cidade (${anoCheio})</th></tr>` +
-    us.map(u => `<tr><td>${esc(nomeCurto(u.razao))}<br><small style="color:var(--mut)">${u.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")}</small></td><td>${esc(u.mun)}/${u.uf}</td><td class="n">${nf(u.anidro)}</td><td class="n">${nf(u.hidratado)}</td><td class="n"><b>${nf(u.cap)}</b></td><td>${u.desde ? (u.desde <= "2018-01" ? "2018 ou antes" : mesTxt(u.desde)) : ""}</td><td class="n">${usd(expCidade(u, anoCheio))}${u.divide_cidade > 1 ? ` <small>(cidade tem ${u.divide_cidade} usinas)</small>` : ""}</td></tr>`).join("");
+    us.map(u => `<tr><td>${esc(nomeCurto(u.razao))} ${u.tipo === "acucar" ? tipoTag("acucar") : ""}<br><small style="color:var(--mut)">${u.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")}${u.mapa ? " · MAPA: " + esc(u.mapa) : ""}</small></td><td>${esc(u.mun)}/${u.uf}</td><td class="n">${u.tipo === "acucar" ? "—" : nf(u.anidro)}</td><td class="n">${u.tipo === "acucar" ? "—" : nf(u.hidratado)}</td><td class="n"><b>${capTxt(u)}</b></td><td>${u.tipo === "acucar" ? "cadastro do MAPA" : u.desde ? (u.desde <= "2018-01" ? "2018 ou antes" : mesTxt(u.desde)) : ""}</td><td class="n">${usd(expCidade(u, anoCheio))}${u.divide_cidade > 1 ? ` <small>(cidade tem ${u.divide_cidade} usinas)</small>` : ""}</td></tr>`).join("");
   $("#fFin").innerHTML = fin.length ? tabelaFin(fin) : `<div class="vazio">Não é companhia aberta na CVM, então não há balanço em base pública.</div>`;
   $("#fBndes").innerHTML = ops.length ? `<div class="rolar" style="max-height:340px"><table class="tab"><tr><th>Data</th><th>Projeto</th><th class="n">Contratado</th><th>Custo</th></tr>${ops.sort((a, b) => b.data.localeCompare(a.data)).map(o => `<tr><td>${o.data.split("-").reverse().join("/")}</td><td><small>${esc(o.projeto)}</small></td><td class="n">${brl(o.contratado)}</td><td><small>${esc(o.custo || "")} ${o.juros != null ? "+ " + nf(o.juros, 2) + "%" : ""}</small></td></tr>`).join("")}</table></div>` : `<div class="vazio">Nenhuma operação não automática do BNDES com esses CNPJs.</div>`;
 }
@@ -540,6 +541,7 @@ function telaSobre() {
     ["Comex Stat (MDIC)", "Exportação de açúcar (SH4 1701) e etanol (SH4 2207) por município.", "https://comexstat.mdic.gov.br/pt/municipio"],
     ["CVM — Dados abertos", "Balanços anuais (DFP) das companhias abertas e ofertas públicas de títulos.", "https://dados.cvm.gov.br/"],
     ["BNDES — Dados abertos", "Operações de financiamento não automáticas, com CNPJ do cliente.", "https://dadosabertos.bndes.gov.br/dataset/operacoes-financiamento"],
+    ["MAPA — SAPCANA", `Cadastro das usinas de açúcar e etanol (${D.mapa?.data || ""}): tipo de produção e as usinas que só fazem açúcar, que não estão na ANP.`, "http://sistemasweb4.agricultura.gov.br/sapcana/downloadBaseCompletaInstituicao.action?sgJAASAplicacaoPrincipal=sapcana"],
     ["Receita Federal via BrasilAPI", "Capital social, data de abertura e sede da matriz.", "https://brasilapi.com.br/"],
     ["IBGE (lista kelvins/municipios-brasileiros)", "Coordenadas das cidades para o mapa.", "https://github.com/kelvins/municipios-brasileiros"]];
   $("#fontes").innerHTML = F.map(f => `<p><b><a href="${f[2]}" target="_blank">${f[0]}</a></b><br><small>${f[1]}</small></p>`).join("");
@@ -552,7 +554,7 @@ const AJ = {
   frases: ["Frases automáticas", "São geradas pelo próprio painel a partir dos dados de cada coleta. Mudam sozinhas quando os números mudam."],
   regiao: ["Região de Iturama", "Usinas a até 120 km em linha reta de Iturama/MG (Pontal do Triângulo e vizinhança em SP, MS e GO). Clique numa linha para abrir a ficha."],
   ranking: ["Como ler o ranking", "Por grupo junta os CNPJs com o mesmo nome de grupo (ex.: todas as Raízen). Por CNPJ mostra cada empresa (CNPJ raiz) separada. Clique numa linha para abrir a ficha. Dá para ordenar por capacidade, etanol anidro vendido, exportação estimada, receita ou BNDES."],
-  mapa: ["Mapa", "Cada bolinha é uma usina, posicionada no centro da cidade dela (por isso há um pequeno deslocamento quando várias ficam na mesma cidade). O tamanho segue a capacidade. A lista ao lado mostra só o que está aparecendo no mapa."],
+  mapa: ["Mapa", "Azul = usina que só faz açúcar (cadastro do MAPA, sem capacidade de etanol). Cada bolinha é uma usina, posicionada no centro da cidade dela (por isso há um pequeno deslocamento quando várias ficam na mesma cidade). O tamanho segue a capacidade. A lista ao lado mostra só o que está aparecendo no mapa."],
   exportacao: ["Exportação (estimativa)", "O Comex Stat não divulga exportação por empresa, por sigilo fiscal. O que existe é por cidade da empresa exportadora. Quando a usina exporta direto, o valor cai na cidade dela; quando vende para uma trading, cai na cidade da trading (São Paulo, Santos…). Se a cidade tem mais de uma usina, o valor é dividido pela capacidade de cana de cada uma. \"Não exportou\" quer dizer que a cidade não registrou exportação, e não que o açúcar dela não foi para fora."],
   financas: ["Balanços", "Só companhias abertas registradas na CVM publicam balanço em base pública de dados. Raízen, São Martinho, Jalles e Cerradinho fecham o ano em março (safra), por isso aparecem como 2024/25 etc. Receita, lucro e dívida vêm das demonstrações consolidadas."],
   alav: ["Dívida líquida ÷ EBITDA", "Quantos anos de geração de caixa operacional seriam precisos para pagar a dívida líquida. Até ~2x é confortável; acima de 3x começa a apertar. Dívida = empréstimos e financiamentos de curto e longo prazo; líquida = menos caixa e aplicações."],
