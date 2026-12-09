@@ -1,0 +1,26 @@
+name: Coleta de teste (fontes)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pandas openpyxl
+      - run: python coletar_teste.py
+      - name: Gravar amostras no repositório
+        run: |
+          git config user.name "robo-teste"
+          git config user.email "robo-teste@users.noreply.github.com"
+          git add dados
+          git commit -m "Amostras do robô de teste" || echo "nada novo"
+          git push
