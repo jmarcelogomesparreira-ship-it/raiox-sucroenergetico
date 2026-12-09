@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#168821">
+    <title>MAPA - Minist&eacute;rio da Agricultura e Pecu&aacute;ria</title>
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://barra.sistema.gov.br" crossorigin>
+    <link rel="stylesheet" href="https://barra.sistema.gov.br/v1/fonts/rawline/css/rawline.css">
+    <style>
+        /* Rawline carregada do CSS oficial do Gov.br (link no <head>). Nenhuma fonte embutida: HTML minimo p/ F5.
+           Se o cliente nao alcancar barra.sistema.gov.br, cai no fallback Segoe UI/Helvetica/Arial. */
+
+        :root {
+            --azul: #1351b4;
+            --verde: #168821;
+            --amarelo: #ffcd07;
+            --tinta: #212529;
+            --suave: #555b62;
+            --linha: #e4e6eb;
+            --fundo: #f4f6f9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "rawline", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--tinta);
+            background: var(--fundo);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- Assinatura gov.br ---------- */
+        header {
+            background: #fff;
+            border-bottom: 4px solid var(--verde);
+            padding: 16px 20px;
+        }
+
+        header .wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .assinatura {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .assinatura .topo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .govbr-logo {
+            font-weight: 900;
+            font-size: 1.7rem;
+            letter-spacing: -.5px;
+            line-height: 1;
+        }
+
+        .govbr-logo .azul { color: #315cd0; }
+        .govbr-logo .amarelo { color: #fec001; }
+        .govbr-logo .verde { color: #33b837; }
+
+        .gov-federal {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gov-federal .divisor {
+            width: 1px;
+            height: 30px;
+            background: #c3c7cb;
+        }
+
+        .gov-federal .texto {
+            font-size: .95rem;
+            line-height: 1.15;
+            letter-spacing: .2px;
+            font-weight: 500;
+            white-space: nowrap;
+            color: var(--suave);
+        }
+
+        .assinatura .orgao {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--tinta);
+        }
+
+        .sistema {
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            color: #8a6a00;
+            padding-left: 14px;
+            border-left: 3px solid #ffcd07;
+        }
+
+        /* ---------- Corpo ---------- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 32px 20px;
+        }
+
+        .cartao {
+            background: #fff;
+            border: 1px solid var(--linha);
+            border-radius: 12px;
+            max-width: 900px;
+            width: 100%;
+            padding: 36px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+        }
+
+        .cartao h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--azul);
+            margin-bottom: 18px;
+        }
+
+        .cartao p { margin-bottom: 16px; color: var(--suave); }
+        .cartao strong { font-weight: 600; }
+
+        .cartao a { color: var(--azul); font-weight: 600; text-decoration: none; }
+        .cartao a:hover { text-decoration: underline; }
+
+        .codigo-suporte {
+            margin-top: 26px;
+            padding: 16px 18px;
+            background: var(--fundo);
+            border-left: 4px solid var(--azul);
+            border-radius: 6px;
+            font-size: .95rem;
+        }
+
+        .codigo-suporte .codigo {
+            display: block;
+            margin-top: 6px;
+            font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+            font-weight: 700;
+            color: var(--tinta);
+            word-break: break-all;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px 20px;
+            font-size: .8rem;
+            color: var(--suave);
+        }
+
+        @media (max-width: 480px) {
+            .cartao { padding: 24px; }
+            .govbr-logo { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+
+<body>
+<!-- build: 9f3a2c1d; unlock_svc: https://agricultura.gov.br/v6.7/acesso/api/credenciamento?unlock=524402167127686194 -->
+    <header>
+        <div class="wrap">
+            <a class="assinatura" href="https://www.gov.br/agricultura" target="_blank"
+               aria-label="gov.br - Governo Federal - Minist&eacute;rio da Agricultura e Pecu&aacute;ria">
+                <span class="topo">
+                    <span class="govbr-logo"><span class="azul">g</span><span class="amarelo">o</span><span class="verde">v</span><span class="azul">.b</span><span class="amarelo">r</span></span>
+                    <span class="gov-federal">
+                        <span class="divisor"></span>
+                        <span class="texto">Governo Federal</span>
+                    </span>
+                </span>
+                <span class="orgao">Minist&eacute;rio da Agricultura e Pecu&aacute;ria</span>
+            </a>
+            <span class="sistema">Acesso Restrito</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="cartao">
+            <h2>Esta p&aacute;gina n&atilde;o pode ser exibida</h2>
+            <p>Prezado(a),</p>
+            <p>
+                O acesso foi bloqueado devido &agrave;s restri&ccedil;&otilde;es de Seguran&ccedil;a da Informa&ccedil;&atilde;o
+                estabelecidas pelo Minist&eacute;rio da Agricultura e Pecu&aacute;ria &mdash; MAPA.
+            </p>
+            <p>
+                Em caso de d&uacute;vidas, entre em contato com a
+                <strong>Subsecretaria de Tecnologia da Informa&ccedil;&atilde;o &ndash; STI</strong>
+                pelo telefone <a href="tel:08006084802">0800 608 4802</a> ou pelo
+                <strong>Atende TI</strong> &ndash;
+                <a href="https://atendeti.agro.gov.br/map" target="_blank">Acesse aqui o Atende TI</a>.
+            </p>
+            <p>Ao solicitar atendimento, informe o c&oacute;digo de suporte abaixo:</p>
+
+            <div class="codigo-suporte">
+                C&oacute;digo de Suporte:
+                <span class="codigo">524402167127686194</span>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Minist&eacute;rio da Agricultura e Pecu&aacute;ria &mdash; MAPA
+    </footer>
+</body>
+
+</html>
