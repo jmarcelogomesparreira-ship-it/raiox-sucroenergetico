@@ -130,7 +130,7 @@ GRUPOS = [(r"^RAIZEN", "Raízen"), (r"^ATVOS", "Atvos"), (r"^TEREOS", "Tereos"),
           (r"^S A USINA CORURIPE|^USINA CORURIPE", "Coruripe"), (r"^CMAA", "CMAA"), (r"^COCAL ", "Cocal"),
           (r"^COLOMBO AGROINDUSTRIA", "Colombo"), (r"^USINA ALTA MOGIANA", "Alta Mogiana"), (r"^ZILOR|^AGRICOLA BARRA GRANDE|^ACUCAREIRA QUATA", "Zilor"),
           (r"^USINA DELTA", "Delta"), (r"^PEDRA AGROINDUSTRIAL", "Pedra Agroindustrial"), (r"^SJC BIOENERGIA", "SJC Bioenergia"),
-          (r"^USINA SANTA ADELIA", "Santa Adélia"), (r"^CLEALCO", "Clealco"), (r"^COFCO", "Cofco")]
+          (r"^USINA SANTA ADELIA", "Santa Adélia"), (r"^AGRICOLA ALVORADA|^ALVORADA BIOENERGIA", "Alvorada Bioenergia"), (r"^CLEALCO", "Clealco"), (r"^COFCO", "Cofco")]
 
 
 def grupo_de(razao):
@@ -570,7 +570,7 @@ def main():
                            "mun": mm["nome"] if mm is not None else str(x["cidade"]).title(), "uf": x["uf"], "ibge": mm["codigo_ibge"] if mm is not None else None,
                            "lat": round(mm["latitude"], 4) if mm is not None else None, "lon": round(mm["longitude"], 4) if mm is not None else None,
                            "anidro": 0, "hidratado": 0, "cap": 0, "hist": [0] * len(marcos), "desde": None, "rj": bool(re.search(r"RECUPERA", norm(x["razao"]))),
-                           "mapa": "Açúcar", "fantasia": str(x["fantasia"]).strip(), "fonte": "MAPA"})
+                           "mapa": "Açúcar", "fantasia": str(x["fantasia"]).strip(), "fonte": "MAPA", "flex": False})
         mapa_info = {"arquivo": mp_df.attrs.get("arquivo"), "data": mp_df.attrs.get("data"), "total": len(mp_df),
                      "na_anp": int(mp_df["cnpj"].isin(anp_cnpjs).sum()), "so_acucar": len(so_acucar),
                      "por_tipo": mp_df["producao"].fillna("não informado").value_counts().to_dict()}
