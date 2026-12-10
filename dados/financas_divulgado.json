@@ -1,0 +1,17 @@
+{
+  "consultado": "10/12/2026",
+  "nota": "Números que as próprias empresas divulgaram no fechamento da safra 2025/26 (abr/2025 a mar/2026), tirados do noticiário que repercutiu os balanços. Servem para comparar com o que o painel calcula a partir da CVM.",
+  "empresas": {
+    "51466860": {"nome": "São Martinho", "periodo": "2025/26", "receita": 7435e6, "ebitda_aj": 3503e6, "lucro": 836.2e6, "divida_liquida": 4.9e9, "alavancagem": 1.41,
+      "fontes": [{"nome": "Canal Rural — São Martinho eleva lucro da safra 2025/26", "url": "https://www.canalrural.com.br/economia/sao-martinho-eleva-lucro-da-safra-2025-26-para-r-8362-milhoes/"}]},
+    "02635522": {"nome": "Jalles", "periodo": "2025/26", "receita": 2148.9e6, "ebitda_aj": 1306e6, "lucro": 9.5e6, "divida_liquida": null, "alavancagem": null,
+      "fontes": [{"nome": "Eu Quero Investir — Jalles reverte prejuízo e encerra safra 2025/26 com lucro", "url": "https://euqueroinvestir.com/acoes/jalles-machado-reverte-prejuizo-e-encerra-safra-2025-26-com-lucro"}]},
+    "08322396": {"nome": "Cerradinho", "periodo": "2025/26", "receita": null, "ebitda_aj": 1.5e9, "lucro": 372.7e6, "divida_liquida": 2.1e9, "alavancagem": 1.40,
+      "fontes": [{"nome": "NovaCana — CerradinhoBio amplia lucro em 90% em 2025/26", "url": "https://www.novacana.com/noticias/cerradinhobio-amplia-lucro-90-2025-26-aposta-etanol-milho-180626"},
+                 {"nome": "Acionista — Cerradinho Bioenergia cresce 90%", "url": "https://acionista.com.br/cerradinho-bioenergia-cresce-90-e-aumenta-lucro-liquido/"}]},
+    "08070508": {"nome": "Raízen (grupo, Raízen S.A.)", "periodo": "2025/26", "receita": 225.849e9, "ebitda_aj": 11.273e9, "lucro": -27.135e9, "divida_liquida": 58.229e9, "alavancagem": 5.2,
+      "obs": "Empresa diferente: o painel usa a Raízen Energia S.A. (açúcar, etanol e energia). O grupo Raízen S.A. inclui a distribuição de combustíveis (postos Shell), por isso a receita é 3 vezes maior.",
+      "fontes": [{"nome": "Tribuna do Sertão/Estadão Conteúdo — Raízen registra prejuízo no ano-safra 2025/26", "url": "https://tribunadosertao.com.br/geral/2026/06/30/931412-raizen-registra-prejuizo-de-r-7334-bi-no-4o-tri-do-ano-safra-202526"},
+                 {"nome": "AgFeed — balanço da Raízen 2025/26", "url": "https://agfeed.com.br/?p=80237"}]}
+  }
+}

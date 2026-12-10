@@ -729,6 +729,7 @@ def main():
         "materia_prima": mat.round(0).to_dict("records"),
         "comex": comex_out,
         "financas": fin, "bndes": ops, "ofertas": ofertas, "mapa": mapa_info, "precos": pr_postos,
+        "fin_divulgado": json.loads((D / "financas_divulgado.json").read_text(encoding="utf-8")) if (D / "financas_divulgado.json").exists() else {},
         "icms": json.loads((D / "icms_etanol.json").read_text(encoding="utf-8")) if (D / "icms_etanol.json").exists() else {},
         "fornecedores": [] if forn is None else forn.to_dict("records"),
         "avisos": AVISOS,

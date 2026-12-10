@@ -166,6 +166,9 @@ footer{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
   </div>
   <div class="card" style="margin-top:14px"><h3>Quem publica balanço<button class="q" data-h="financas">?</button></h3><div class="rolar"><table class="tab" id="tFin"></table></div>
     <div class="aviso">Só aparecem as empresas registradas na CVM (companhias abertas). A maioria das usinas é fechada e não tem obrigação de publicar balanço em base pública. EBITDA aqui é <b>calculado</b>: EBIT + depreciação/amortização da DFC, sem ajustes (baixas contábeis grandes, como impairment, puxam o número para baixo). Caramuru e Três Tentos são <b>diversificadas</b>: a receita inclui grãos e óleo, não só etanol. Pode ficar diferente do "EBITDA ajustado" que a empresa divulga.</div></div>
+  <div class="card" style="margin-top:14px"><h3>Conferência: o painel × o que a empresa divulgou <small id="lblDiv"></small><button class="q" data-h="conferencia">?</button></h3>
+    <div class="alerta"><b>⚠️ Leia antes de comparar.</b> Receita e lucro do painel batem com o que as empresas divulgaram. <b>EBITDA e dívida líquida ficam diferentes</b>, e não é erro: cada empresa faz os seus ajustes. O "EBITDA ajustado" tira o efeito do ativo biológico (o valor da cana no campo), itens que não se repetem e o IFRS 16 (arrendamentos). A dívida líquida da empresa costuma descontar também aplicações de longo prazo e derivativos. O painel usa só as contas do balanço da CVM, iguais para todas.</div>
+    <div class="rolar"><table class="tab" id="tDiv"></table></div><div id="divFontes" style="font-size:12.5px;color:var(--mut);margin-top:8px"></div></div>
 </section>
 
 <!-- DINHEIRO -->
@@ -287,6 +290,10 @@ const anosCx = [...new Set(D.comex.map(r => r.ano))].sort();
 const tipoTag = t => `<span class="tag t-${t}">${t === "cana" ? "Cana" : t === "milho" ? "Milho" : t === "acucar" ? "Só açúcar" : "Cana + milho"}</span>`;
 const flexTag = u => u.flex ? ' <span class="tag t-flex" title="Usina flex: faz etanol de cana e de milho na mesma unidade">Flex: cana + milho</span>' : "";
 const capTxt = u => u.tipo === "acucar" ? '<span style="color:var(--mut)">só açúcar</span>' : nf(u.cap);
+const SIGLAS = new Set(["RRP", "FS", "BP", "CMAA", "ADM", "LDC", "USJ", "ETH", "CRV", "SJC", "ACV", "BWS", "UISA", "USA", "BRF", "CBA", "SA", "II", "III"]);
+const MINUSC = new Set(["de", "da", "do", "das", "dos", "e"]);
+// padroniza nomes: tudo maiúsculo ou "Title Case" do Python vira "Usina de Açúcar Santa Terezinha", siglas ficam em maiúsculo
+const bonito = s => !s ? s : String(s).split(/(\s+)/).map((w, i) => { if (/^\s+$/.test(w)) return w; const u = w.toUpperCase(), l = w.toLowerCase(); if (SIGLAS.has(u.replace(/[^A-Z]/g, ""))) return u; if (i > 0 && MINUSC.has(l)) return l; if (/[a-zà-ú]/.test(w) && /[A-ZÀ-Ú]/.test(w.slice(1)) === false && !/^(Rrp|Fs|Bp|Adm|Ldc|Usj)$/.test(w)) return w; return l.charAt(0).toUpperCase() + l.slice(1); }).join("").replace(/\bAcucar\b/g, "Açúcar").replace(/\bAlcool\b/g, "Álcool").replace(/\bSao\b/g, "São").replace(/\bIndustria\b/g, "Indústria").replace(/\bComercio\b/g, "Comércio");
 const nomeCurto = s => s.replace(/\b(S\/A|S\.A\.?|LTDA\.?|EM RECUPERA[ÇC][ÃA]O JUDICIAL|- EM RECUPERA[ÇC][ÃA]O JUDICIAL)\b/gi, "").replace(/[\s.\-]+$/, "").replace(/^[\s.\-]+/, "").replace(/\s{2,}/g, " ").trim();
 let modo = "grupo";
 
@@ -295,7 +302,7 @@ function entidades(m) {
   if (m === "cnpj") return D.empresas.map(e => ({...e, chave: e.raiz, titulo: nomeCurto(e.nome), raizes: [e.raiz]}));
   const g = {};
   for (const e of D.empresas) {
-    const x = g[e.grupo] ??= {chave: e.grupo, titulo: e.grupo, grupo: e.grupo, raizes: [], unidades: 0, ufs: new Set(), cap: 0, anidro: 0, hidratado: 0, tipos: new Set(), rj: false, anidro_vendido: null, export: {}, receita: null, receita_periodo: null, bndes_contratado: 0, bndes_ops: 0, ofertas: 0, hist: e.hist.map(() => 0), nomes: []};
+    const x = g[e.grupo] ??= {chave: e.grupo, titulo: bonito(e.grupo), grupo: e.grupo, raizes: [], unidades: 0, ufs: new Set(), cap: 0, anidro: 0, hidratado: 0, tipos: new Set(), rj: false, anidro_vendido: null, export: {}, receita: null, receita_periodo: null, bndes_contratado: 0, bndes_ops: 0, ofertas: 0, hist: e.hist.map(() => 0), nomes: []};
     x.raizes.push(e.raiz); x.nomes.push(e.nome); x.unidades += e.unidades; e.ufs.forEach(u => x.ufs.add(u)); x.cap += e.cap; x.anidro += e.anidro; x.hidratado += e.hidratado;
     x.tipos.add(e.tipo); x.rj = x.rj || e.rj; if (e.anidro_vendido != null) x.anidro_vendido = (x.anidro_vendido || 0) + e.anidro_vendido;
     if (e.receita != null) { x.receita = (x.receita || 0) + e.receita; x.receita_periodo = e.receita_periodo; }
@@ -513,6 +520,14 @@ function telaFinancas() {
   const ds = (fn) => nomes.map((n, i) => ({label: n, data: per.map(p => { const f = D.financas.find(x => nomeCurto(x.nome) === n && x.fim.slice(0, 4) === p); return f ? fn(f) : null; }), backgroundColor: cores[i % cores.length], borderColor: cores[i % cores.length], spanGaps: true}));
   chart("gRec", {type: "bar", data: {labels: per, datasets: ds(f => f.receita / 1e9)}, options: {scales: {y: {type: "logarithmic", title: {display: true, text: "R$ bi (escala log)"}, ticks: {callback: v => [0.5, 1, 2, 5, 10, 20, 50, 100].includes(+v) ? v : ""}}, x: {title: {display: true, text: "ano em que o balanço fechou (safra 2024/25 = 2025)"}}}, plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": R$ " + nf(c.raw, 2) + " bi"}}}}});
   chart("gAlav", {type: "line", data: {labels: per, datasets: ds(f => f.ebitda > 0 ? f.divida_liquida / f.ebitda : null).map(d => ({...d, backgroundColor: "transparent", tension: .2}))}, options: {plugins: {tooltip: {callbacks: {label: c => c.dataset.label + ": " + nf(c.raw, 1) + "x"}}}}});
+  const FD = (D.fin_divulgado && D.fin_divulgado.empresas) || {};
+  $("#lblDiv").textContent = D.fin_divulgado?.consultado ? "· levantado em " + D.fin_divulgado.consultado : "";
+  const par = (a, b, f) => `<td class="n">${a == null ? "—" : f(a)}</td><td class="n"><b>${b == null ? "—" : f(b)}</b></td>`;
+  const x2 = v => nf(v, 2) + "x";
+  $("#tDiv").innerHTML = `<tr><th rowspan="2">Empresa</th><th colspan="2" class="n">Receita</th><th colspan="2" class="n">EBITDA</th><th colspan="2" class="n">Lucro</th><th colspan="2" class="n">Dívida líquida</th><th colspan="2" class="n">Dív. líq. ÷ EBITDA</th></tr><tr>${"<th class='n'>painel</th><th class='n'>empresa</th>".repeat(5)}</tr>` +
+    Object.entries(FD).map(([rz, d]) => { const f = D.financas.filter(x => x.raiz === rz && x.periodo === d.periodo)[0]; if (!f) return "";
+      return `<tr><td><b>${esc(d.nome)}</b> <small>${d.periodo}</small>${d.obs ? `<br><small style="color:var(--mut)">${esc(d.obs)}</small>` : ""}</td>${par(f.receita, d.receita, brl)}${par(f.ebitda, d.ebitda_aj, brl)}${par(f.lucro, d.lucro, brl)}${par(f.divida_liquida, d.divida_liquida, brl)}${par(f.ebitda > 0 ? f.divida_liquida / f.ebitda : null, d.alavancagem, x2)}</tr>`; }).join("");
+  $("#divFontes").innerHTML = "Fontes (o que a empresa divulgou): " + Object.values(FD).flatMap(d => d.fontes).map(x => `<a href="${x.url}" target="_blank">${esc(x.nome)}</a>`).join(" · ") + ". Na coluna \"empresa\", o EBITDA é o ajustado e \"—\" quando a notícia não trouxe o número.";
   $("#tFin").innerHTML = D.financas.length ? tabelaFin(D.financas).replace(/^<div class="rolar">|<\/div>$/g, "") : `<tr><td class="vazio">Sem balanços nesta coleta.</td></tr>`;
 }
 
@@ -525,7 +540,7 @@ function telaDinheiro() {
   const ult5 = ops.filter(o => +o.data.slice(0, 4) >= anos[anos.length - 1] - 4);
   const tot = ops.reduce((s, o) => s + (o.contratado || 0), 0);
   const ents = entidades("grupo"), mapaG = {}; D.empresas.forEach(e => mapaG[e.raiz] = e.grupo);
-  const porCli = {}; ops.forEach(o => { const k = mapaG[o.raiz] || nomeCurto(o.cliente); porCli[k] = (porCli[k] || 0) + (o.contratado || 0); });
+  const porCli = {}; ops.forEach(o => { const k = bonito(mapaG[o.raiz] || nomeCurto(o.cliente)); porCli[k] = (porCli[k] || 0) + (o.contratado || 0); });
   const top = Object.entries(porCli).sort((a, b) => b[1] - a[1]).slice(0, 15);
   const k = [["Operações do setor", nf(ops.length), `de ${anos[0]} a ${anos[anos.length - 1]}`], ["Total contratado", brl(tot), "valores da época, sem correção"], [`Últimos 5 anos (${anos[anos.length - 1] - 4}–${anos[anos.length - 1]})`, brl(ult5.reduce((s, o) => s + (o.contratado || 0), 0)), `${nf(ult5.length)} operações`], ["Maior tomador", top[0]?.[0] || "—", brl(top[0]?.[1])]];
   $("#kpisB").innerHTML = k.map(x => `<div class="card kpi"><div class="rot">${x[0]}</div><div class="val" style="font-size:22px">${esc(x[1])}</div><div class="sub">${x[2]}</div></div>`).join("");
@@ -684,6 +699,7 @@ const AJ = {
   ranking: ["Como ler o ranking", "Por grupo junta os CNPJs com o mesmo nome de grupo (ex.: todas as Raízen). Por CNPJ mostra cada empresa (CNPJ raiz) separada. Clique numa linha para abrir a ficha. Dá para ordenar por capacidade, etanol anidro vendido, exportação estimada, receita ou BNDES."],
   mapa: ["Mapa", "Azul = usina que só faz açúcar (cadastro do MAPA, sem capacidade de etanol). Cada bolinha é uma usina, posicionada no centro da cidade dela (por isso há um pequeno deslocamento quando várias ficam na mesma cidade). O tamanho segue a capacidade. A lista ao lado mostra só o que está aparecendo no mapa."],
   exportacao: ["Exportação (estimativa)", "O Comex Stat não divulga exportação por empresa, por sigilo fiscal. O que existe é por cidade da empresa exportadora. Quando a usina exporta direto, o valor cai na cidade dela; quando vende para uma trading, cai na cidade da trading (São Paulo, Santos…). Se a cidade tem mais de uma usina, o valor é dividido pela capacidade de cana de cada uma. \"Não exportou\" quer dizer que a cidade não registrou exportação, e não que o açúcar dela não foi para fora."],
+  conferencia: ["Conferência com o divulgado", "Para cada empresa de açúcar e etanol, a primeira coluna é o que o painel calcula a partir do balanço entregue à CVM, e a segunda é o que a própria empresa divulgou no fechamento da safra. Receita e lucro devem bater. EBITDA e dívida líquida ficam diferentes porque as empresas usam números ajustados, cada uma do seu jeito. No caso da Raízen, o painel usa a Raízen Energia S.A. (açúcar e etanol) e a empresa divulga o grupo Raízen S.A., que inclui os postos."],
   financas: ["Balanços", "Só companhias abertas registradas na CVM publicam balanço em base pública de dados. Raízen, São Martinho, Jalles e Cerradinho fecham o ano em março (safra), por isso aparecem como 2024/25 etc. Receita, lucro e dívida vêm das demonstrações consolidadas."],
   alav: ["Dívida líquida ÷ EBITDA", "Quantos anos de geração de caixa operacional seriam precisos para pagar a dívida líquida. Até ~2x é confortável; acima de 3x começa a apertar. Dívida = empréstimos e financiamentos de curto e longo prazo; líquida = menos caixa e aplicações."],
   bndes: ["BNDES", "Operações diretas e indiretas não automáticas (as maiores, analisadas uma a uma pelo banco), que o BNDES publica com o CNPJ do cliente. Entram as empresas com CNAE de açúcar, álcool, cana ou cogeração de energia com bagaço, e qualquer CNPJ que esteja no ranking. Valores da época, sem correção. Operações automáticas (pequenas, via bancos) não entram."],
