@@ -108,9 +108,10 @@ UF_COD = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP"
           "51": "MT", "52": "GO", "53": "DF"}
 
 # Usinas de etanol de milho/cereais (por nome). Lista conferida à mão; as demais são tratadas como cana.
+# Atenção: "ALVORADA BIOENERGIA S/A" (CNPJ 21.706.155, MG) é usina antiga de CANA; a de milho é a AGRICOLA ALVORADA (MT).
 # Conferido uma a uma em dez/2026 (NovaCana, BNDES, notícias): Evermat, RRP Energia, Agrícola Alvorada,
 # Jataí Agroindústria (VMG), GEM e Cereale são 100% milho/cereais; Caramuru Sorriso faz etanol de soja.
-MILHO = r"EVERMAT|RRP ENERGIA|AGRICOLA ALVORADA|ALVORADA BIOENERGIA|JATAI AGROINDUSTRIA|GEM AGROINDUSTRIAL|CEREALE|TRES TENTOS|CARAMURU|NUTRIBIO|INPASA|FS I |FS INDUSTRIA|FS IND|NEOMILLE|SAFRAS IND|ALCOOLQUIMICA CANTAGALO|ETAMIL|GREENPLAINS|SAN MARTIN ETANOL|BIOMIL|CERRADO ENERGIA|ALVEAN ETANOL|PRIMAVERA BIOENERGIA|MAIZ|MILHO|AMAGGI|BE8|FIAGRIL|ALTO ALEGRE ETANOL DE MILHO|PRIMAVERA DO LESTE|LDC BIOENERGIA? DE MILHO"
+MILHO = r"EVERMAT|RRP ENERGIA|AGRICOLA ALVORADA|JATAI AGROINDUSTRIA|GEM AGROINDUSTRIAL|CEREALE|TRES TENTOS|CARAMURU|NUTRIBIO|INPASA|FS I |FS INDUSTRIA|FS IND|NEOMILLE|SAFRAS IND|ALCOOLQUIMICA CANTAGALO|ETAMIL|GREENPLAINS|SAN MARTIN ETANOL|BIOMIL|CERRADO ENERGIA|ALVEAN ETANOL|PRIMAVERA BIOENERGIA|MAIZ|MILHO|AMAGGI|BE8|FIAGRIL|ALTO ALEGRE ETANOL DE MILHO|PRIMAVERA DO LESTE|LDC BIOENERGIA? DE MILHO"
 
 # Usinas flex (cana + milho/cereais na mesma unidade), conferidas em dez/2026. Contam como cana na capacidade,
 # mas ganham a marca "flex". Formato: (padrão no nome, município ou None)
@@ -130,7 +131,7 @@ GRUPOS = [(r"^RAIZEN", "Raízen"), (r"^ATVOS", "Atvos"), (r"^TEREOS", "Tereos"),
           (r"^S A USINA CORURIPE|^USINA CORURIPE", "Coruripe"), (r"^CMAA", "CMAA"), (r"^COCAL ", "Cocal"),
           (r"^COLOMBO AGROINDUSTRIA", "Colombo"), (r"^USINA ALTA MOGIANA", "Alta Mogiana"), (r"^ZILOR|^AGRICOLA BARRA GRANDE|^ACUCAREIRA QUATA", "Zilor"),
           (r"^USINA DELTA", "Delta"), (r"^PEDRA AGROINDUSTRIAL", "Pedra Agroindustrial"), (r"^SJC BIOENERGIA", "SJC Bioenergia"),
-          (r"^USINA SANTA ADELIA", "Santa Adélia"), (r"^AGRICOLA ALVORADA|^ALVORADA BIOENERGIA", "Alvorada Bioenergia"), (r"^CLEALCO", "Clealco"), (r"^COFCO", "Cofco")]
+          (r"^USINA SANTA ADELIA", "Santa Adélia"), (r"^CLEALCO", "Clealco"), (r"^COFCO", "Cofco")]
 
 
 def grupo_de(razao):
