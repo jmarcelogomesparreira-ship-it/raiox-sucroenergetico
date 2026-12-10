@@ -108,7 +108,20 @@ UF_COD = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP"
           "51": "MT", "52": "GO", "53": "DF"}
 
 # Usinas de etanol de milho/cereais (por nome). Lista conferida à mão; as demais são tratadas como cana.
-MILHO = r"TRES TENTOS|CARAMURU|NUTRIBIO|INPASA|FS I |FS INDUSTRIA|FS IND|NEOMILLE|SAFRAS IND|ALCOOLQUIMICA CANTAGALO|ETAMIL|GREENPLAINS|SAN MARTIN ETANOL|BIOMIL|CERRADO ENERGIA|ALVEAN ETANOL|PRIMAVERA BIOENERGIA|MAIZ|MILHO|AMAGGI|BE8|FIAGRIL|ALTO ALEGRE ETANOL DE MILHO|PRIMAVERA DO LESTE|LDC BIOENERGIA? DE MILHO|USIMAT"
+# Conferido uma a uma em dez/2026 (NovaCana, BNDES, notícias): Evermat, RRP Energia, Agrícola Alvorada,
+# Jataí Agroindústria (VMG), GEM e Cereale são 100% milho/cereais; Caramuru Sorriso faz etanol de soja.
+MILHO = r"EVERMAT|RRP ENERGIA|AGRICOLA ALVORADA|ALVORADA BIOENERGIA|JATAI AGROINDUSTRIA|GEM AGROINDUSTRIAL|CEREALE|TRES TENTOS|CARAMURU|NUTRIBIO|INPASA|FS I |FS INDUSTRIA|FS IND|NEOMILLE|SAFRAS IND|ALCOOLQUIMICA CANTAGALO|ETAMIL|GREENPLAINS|SAN MARTIN ETANOL|BIOMIL|CERRADO ENERGIA|ALVEAN ETANOL|PRIMAVERA BIOENERGIA|MAIZ|MILHO|AMAGGI|BE8|FIAGRIL|ALTO ALEGRE ETANOL DE MILHO|PRIMAVERA DO LESTE|LDC BIOENERGIA? DE MILHO"
+
+# Usinas flex (cana + milho/cereais na mesma unidade), conferidas em dez/2026. Contam como cana na capacidade,
+# mas ganham a marca "flex". Formato: (padrão no nome, município ou None)
+FLEX = [(r"USIMAT", None), (r"PORTO SEGURO NEGOCIOS", None), (r"DESTILARIA DE ALCOOL LIBRA", None),
+        (r"SAO MARTINHO", "QUIRINOPOLIS"), (r"PINDORAMA", None), (r"USINA RIO VERDE", None)]
+
+
+def eh_flex(razao, municipio):
+    n, m = norm(razao), norm(municipio)
+    return any(re.search(p, n) and (mu is None or mu == m) for p, mu in FLEX)
+
 
 # Grupos com várias razões sociais/CNPJ raiz (só os casos inequívocos pelo nome)
 GRUPOS = [(r"^RAIZEN", "Raízen"), (r"^ATVOS", "Atvos"), (r"^TEREOS", "Tereos"), (r"^BP BIOENERGIA|^BP BUNGE|^BUNGE BIOENERGIA", "BP Bunge Bioenergia"),
@@ -514,6 +527,7 @@ def main():
         aviso(f"{len(sem)} usinas sem coordenada: {list(sem['municipio'] + '/' + sem['uf'])}")
     u["tipo"] = u["razao"].map(lambda r: "milho" if re.search(MILHO, norm(r)) else "cana")
     u["grupo"] = u["razao"].map(grupo_de)
+    u["flex"] = [eh_flex(r, m) for r, m in zip(u["razao"], u["municipio"])]
 
     # histórico anual de capacidade por unidade (dezembro de cada ano + último mês)
     marcos = sorted({y + "-12" for y in cap["ym"].str[:4].unique() if y + "-12" in set(cap["ym"])} | {ult})
@@ -534,7 +548,7 @@ def main():
                        "lat": None if pd.isna(x["latitude"]) else round(x["latitude"], 4), "lon": None if pd.isna(x["longitude"]) else round(x["longitude"], 4),
                        "anidro": x["anidro"], "hidratado": x["hidratado"], "cap": x["total"],
                        "hist": [float(hist.loc[x["cnpj"], m]) if x["cnpj"] in hist.index else 0 for m in marcos],
-                       "desde": primeira.get(x["cnpj"]), "rj": bool(re.search(r"RECUPERA", norm(x["razao"])))})
+                       "desde": primeira.get(x["cnpj"]), "rj": bool(re.search(r"RECUPERA", norm(x["razao"]))), "flex": bool(x["flex"])})
 
     # MAPA: tipo de produção das usinas da ANP + usinas só de açúcar (fora da ANP)
     mp_df = mapa()
@@ -710,6 +724,7 @@ def main():
         "materia_prima": mat.round(0).to_dict("records"),
         "comex": comex_out,
         "financas": fin, "bndes": ops, "ofertas": ofertas, "mapa": mapa_info, "precos": pr_postos,
+        "icms": json.loads((D / "icms_etanol.json").read_text(encoding="utf-8")) if (D / "icms_etanol.json").exists() else {},
         "fornecedores": [] if forn is None else forn.to_dict("records"),
         "avisos": AVISOS,
     }

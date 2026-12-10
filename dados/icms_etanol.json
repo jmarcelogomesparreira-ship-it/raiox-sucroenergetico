@@ -1,0 +1,42 @@
+{
+  "consultado": "10/12/2026",
+  "nota": "Alíquota de ICMS do etanol hidratado aplicada sobre o PMPF (preço médio de referência que o Confaz publica para cada estado), não sobre o preço da bomba. Alguns estados usam redução de base, então o número é a carga efetiva. As alíquotas mudam por decreto estadual; levantamento manual, confira na Secretaria da Fazenda do estado.",
+  "fontes": {
+    "S1": {"nome": "Posto Seguro — alíquotas de ICMS por estado (base PMPF/Confaz)", "url": "https://www.postoseguro.com/aliquotas-icms"},
+    "S2": {"nome": "Tax Group — Tabela ICMS 2026", "url": "https://www.taxgroup.com.br/intelligence/tabela-icms-2026-fique-por-dentro-das-aliquotas-estaduais-atualizadas/"},
+    "S3": {"nome": "Tributação dos combustíveis por estado — 01/03/2026 (Ato Cotepe 5/2026)", "url": "https://www.galaxcms.com.br/imgs_redactor/3188/files/Carga%20tributria%20estadual%20-%2001%20MARO%202026.pdf"},
+    "S4": {"nome": "Tributação dos combustíveis por estado — 16/04/2026 (Atos Cotepe 9 a 11/2026)", "url": "https://www.galaxcms.com.br/imgs_redactor/3188/files/Carga%20tributria%20estadual%20-%2016%20ABRIL%202026.pdf"},
+    "S5": {"nome": "Simtax — Tabela ICMS 2026", "url": "https://simtax.com.br/tabela-icms-2026-aliquotas-de-todos-estados-atualizada/"},
+    "S6": {"nome": "Legisweb — ICMS/MT: menor alíquota do país (28/04/2026)", "url": "https://www.legisweb.com.br/noticia/?id=33290"},
+    "S7": {"nome": "Notícias Agrícolas/Reuters — São Paulo eleva para 12% o ICMS do etanol hidratado", "url": "https://www.noticiasagricolas.com.br/noticias/sucroenergetico/353475-sao-paulo-eleva-para-12-o-icms-do-etanol-hidratado.html"}
+  },
+  "uf": {
+    "AC": {"aliquota": 19,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "AL": {"aliquota": 21,    "fontes": ["S1", "S3", "S4"], "status": "diverge", "obs": "20% em mar/2026 e 21,5% em abr/2026 nas tabelas por estado"},
+    "AP": {"aliquota": 18,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "AM": {"aliquota": 20,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "BA": {"aliquota": 12.86, "fontes": ["S1", "S3", "S4"], "status": "diverge", "obs": "12,86% em mar/2026, mas 22,5% na tabela de 16/04/2026"},
+    "CE": {"aliquota": 20,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "DF": {"aliquota": 13,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "ES": {"aliquota": 17,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "GO": {"aliquota": 14.17, "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "MA": {"aliquota": 23,    "fontes": ["S1", "S3", "S4"], "status": "confere"},
+    "MT": {"aliquota": 8.5,   "fontes": ["S1", "S6"],       "status": "diverge", "obs": "uma fonte dá 8,5% (base reduzida à metade) e outra 10,5% (abr/2026)"},
+    "MS": {"aliquota": 11.33, "fontes": ["S1"],             "status": "uma fonte"},
+    "MG": {"aliquota": 13.08, "fontes": ["S1", "S2"],       "status": "confere", "obs": "já foi 16% e 9,29% (2022); valor atual confere em duas tabelas de 2026"},
+    "PR": {"aliquota": 12,    "fontes": ["S1", "S5"],       "status": "confere"},
+    "PB": {"aliquota": 15.33, "fontes": ["S1"],             "status": "uma fonte"},
+    "PA": {"aliquota": 16.96, "fontes": ["S1", "S2", "S5"], "status": "confere"},
+    "PE": {"aliquota": 15.52, "fontes": ["S1"],             "status": "uma fonte"},
+    "PI": {"aliquota": 15.96, "fontes": ["S1"],             "status": "uma fonte"},
+    "RN": {"aliquota": 20,    "fontes": ["S1"],             "status": "uma fonte"},
+    "RS": {"aliquota": 17,    "fontes": ["S1", "S2", "S5"], "status": "confere"},
+    "RJ": {"aliquota": 16.87, "fontes": ["S1", "S2"],       "status": "confere"},
+    "RO": {"aliquota": 17.5,  "fontes": ["S1"],             "status": "uma fonte"},
+    "RR": {"aliquota": 20,    "fontes": ["S1"],             "status": "uma fonte"},
+    "SC": {"aliquota": 17,    "fontes": ["S1"],             "status": "uma fonte"},
+    "SE": {"aliquota": 19,    "fontes": ["S1"],             "status": "uma fonte"},
+    "SP": {"aliquota": 12,    "fontes": ["S1", "S7"],       "status": "confere"},
+    "TO": {"aliquota": 20,    "fontes": ["S1"],             "status": "uma fonte"}
+  }
+}
