@@ -630,12 +630,14 @@ function porque(c, ok) {
   let t = `Um litro de etanol rende cerca de <b>70%</b> do que rende um litro de gasolina, porque tem menos energia (é a <b>regra dos 70%</b>). Com a gasolina a R$ ${nf(c.pg, 2)}, o etanol só vale a pena até <b>R$ ${nf(eq, 2)}</b> (70% de R$ ${nf(c.pg, 2)}). `;
   t += ok ? `Na simulação ele fica em R$ ${nf(c.novo, 2)}, <b>R$ ${nf(dif, 2)} abaixo</b> desse ponto, então cada quilômetro rodado com etanol sai mais barato.`
           : `Na simulação ele fica em R$ ${nf(c.novo, 2)}, <b>R$ ${nf(dif, 2)} acima</b> desse ponto, então cada quilômetro rodado com gasolina sai mais barato.`;
+  if (nf(dif, 2) === "0,00") t = t.replace(/R\$ 0,00 (acima|abaixo)/, "praticamente em cima");
+  if (c.relHoje > 70) t += ` <b>Atenção:</b> neste mês o etanol já não compensava nem antes da reforma (${nf(c.relHoje, 1)}% do preço da gasolina).`;
   if (perto) t += ` <b>Diferença pequena:</b> o rendimento muda de carro para carro (de 68% a 75%), então na prática é quase um empate.`;
   t += ` A conta supõe que o preço da gasolina não muda.`;
   return t;
 }
 function simular() {
-  const uf = $("#sUF").value, mes = $("#sMes").value, TG = +$("#sTG").value > 0 ? +$("#sTG").value : 2.25, icms = $("#sIcms").value === "" ? 17 : Math.min(40, Math.max(0, +$("#sIcms").value)), r = +$("#sR").value;
+  const uf = $("#sUF").value, mes = $("#sMes").value, TG = +$("#sTG").value > 0 ? +$("#sTG").value : 2.25, icms = $("#sIcms").value === "" ? +icmsUF(uf).toFixed(2) : Math.min(40, Math.max(0, +$("#sIcms").value)), r = +$("#sR").value;
   $("#sRv").textContent = r + "%";
   const x = ICMS[uf], padrao = +icmsUF(uf).toFixed(2), mexeu = Math.abs(icms - padrao) > 0.001;
   $("#sIcmsSt").innerHTML = uf === "BR" ? '<span class="tag t-est">média simples dos estados</span>' : x ? stTag(x.status) : "";
