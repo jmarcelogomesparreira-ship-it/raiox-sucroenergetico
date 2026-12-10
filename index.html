@@ -536,7 +536,7 @@ function telaDinheiro() {
   ["#bDesde", "#bUF"].forEach(s => $(s).onchange = tabB); $("#bBusca").oninput = tabB;
   $("#bCSV").onclick = () => baixarCSV("bndes_setor_sucroenergetico.csv", bAtual);
   tabB();
-  $("#tOf").innerHTML = D.ofertas.length ? `<tr><th>Data</th><th>Emissor</th><th>Tipo</th><th class="n">Valor</th><th>Empresa ligada</th></tr>` + D.ofertas.slice().sort((a, b) => dataOk(b.data).localeCompare(dataOk(a.data))).map(o => { const e = D.empresas.find(x => x.raiz === o.raiz); return `<tr><td>${dataOk(o.data) ? dataOk(o.data).split("-").reverse().join("/") : "—"}</td><td>${esc(o.emissor)}</td><td>${esc(o.tipo)}</td><td class="n">${brl(o.valor)}</td><td>${e ? esc(e.grupo) : ""}</td></tr>`; }).join("") : `<tr><td class="vazio">Nenhuma oferta encontrada nesta coleta.</td></tr>`;
+  $("#tOf").innerHTML = D.ofertas.length ? `<tr><th>Data</th><th>Emissor</th><th>Tipo</th><th class="n">Valor</th><th>Empresa ligada</th></tr>` + D.ofertas.slice().sort((a, b) => dataOk(b.data).localeCompare(dataOk(a.data))).map(o => { const e = D.empresas.find(x => x.raiz === o.raiz); return `<tr><td>${dataOk(o.data) ? dataOk(o.data).split("-").reverse().join("/") : "—"}</td><td>${esc(o.emissor)}</td><td>${esc(o.tipo)}</td><td class="n">${o.valor > 0 ? brl(o.valor) : "<small>não informado</small>"}</td><td>${e ? esc(e.grupo) : ""}</td></tr>`; }).join("") : `<tr><td class="vazio">Nenhuma oferta encontrada nesta coleta.</td></tr>`;
 }
 function tabB() {
   const desde = +$("#bDesde").value, uf = $("#bUF").value, q = norm($("#bBusca").value);
