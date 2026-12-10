@@ -710,6 +710,8 @@ def main():
     cap_uf = cap[cap["ym"].isin(marcos)].groupby(["ym", "uf"])["total"].sum().reset_index()
     prod = pr.groupby(["ym", "uf"])[["hidratado", "anidro"]].sum().reset_index()
     mat = mp.groupby(["ym", "uf", "produto"])["t"].sum().reset_index()
+    # 2017 tem valores impossíveis no arquivo da ANP (ex.: SP com 296 mi t de cana só em jul/2017); começa em 2018
+    mat = mat[mat["ym"] >= "2018-01"]
 
     comex_out = [] if cx.empty else cx.assign(fob=cx["fob"].round(), kg=cx["kg"].round()).to_dict("records")
     if cx.empty:
