@@ -418,7 +418,9 @@ def cvm_ofertas(raizes_anp, nomes_fortes):
         ccnpj = [c for c in df.columns if "cnpj" in c.lower() and "emissor" in c.lower()]
         cnome = [c for c in df.columns if "nome" in c.lower() and "emissor" in c.lower()]
         cvalor = [c for c in df.columns if re.search(r"valor.*total|valor_total|vl_total", c, re.I)]
-        cdata = [c for c in df.columns if re.search(r"data.*(registro|inicio|abertura)|dt_registro|data_registro", c, re.I)]
+        # várias colunas de data; usa a primeira preenchida, nesta ordem (Data_Abertura_Processo vem vazia nas ofertas dispensadas)
+        ordem = ["Data_Registro_Oferta", "Data_Registro", "Data_Inicio_Oferta", "Data_Emissao", "Data_requerimento", "Data_Protocolo", "Data_Abertura_Processo", "Data_Inicio"]
+        cdata = [c for c in ordem if c in df.columns]
         ctipo = [c for c in df.columns if re.search(r"tipo.*ativo|valor_mobiliario|tipo_valor", c, re.I)]
         if not ccnpj:
             continue
@@ -437,7 +439,7 @@ def cvm_ofertas(raizes_anp, nomes_fortes):
                     if re.search(r"\b" + nome + r"\b", texto[i]):
                         rz = rr; break
             out.append({"raiz": rz, "emissor": x[cnome[0]] if cnome else "", "tipo": x[ctipo[0]] if ctipo else "",
-                        "valor": num(x[cvalor[0]]) if cvalor else None, "data": str(x[cdata[0]])[:10] if cdata else "",
+                        "valor": num(x[cvalor[0]]) if cvalor else None, "data": next((str(x[c])[:10] for c in cdata if pd.notna(x[c]) and str(x[c]).strip() not in ("", "nan")), ""),
                         "arquivo": n})
     vistos, unicas = set(), []
     for o in out:
