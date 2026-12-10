@@ -45,11 +45,14 @@ Também tem tour guiado, botão **?** em cada quadro, central de ajuda com gloss
 | **MAPA — SAPCANA** | Cadastro das usinas: tipo de produção (mista, etanol, açúcar) e as usinas que **só fazem açúcar**, que não estão na ANP. O site pede código de imagem, então o arquivo é baixado à mão e colocado em `dados/mapa/` (o coletor usa o mais recente) |
 | **Receita Federal** (via BrasilAPI) | Capital social, abertura e sede da matriz |
 | **ANP** — preços nos postos | Preço médio mensal do etanol hidratado e da gasolina comum por estado (simulador da reforma) |
+| **ICMS do etanol por estado** | Tabela montada à mão (`dados/icms_etanol.json`) a partir de 7 tabelas públicas de 2026, com data e conferência por estado (confere / uma fonte / diverge). Não existe fonte oficial única: cada estado muda por decreto |
 | **IBGE** (lista kelvins/municipios-brasileiros) | Coordenadas das cidades |
 
 ## Limites (importante)
 
 - **Usinas só de açúcar** (12, como a Coruripe de Carneirinho/MG) vêm do MAPA e não têm capacidade de etanol.
+- **Cana × milho:** a ANP não informa a matéria-prima de cada usina. As usinas de milho estão numa lista no `coletar.py`, conferida usina a usina em dez/2026. Usinas **flex** (cana e milho na mesma planta, como Usimat, Porto Seguro, Libra, São Martinho Quirinópolis, Usina Rio Verde e Pindorama) contam como cana e levam a marca "flex". Com isso, o milho é cerca de 14% da capacidade (era 0,6% em 2018).
+- **ICMS muda por decreto.** Em Minas a alíquota do etanol já foi 16%, caiu para 9,29% em 2022 e hoje aparece como 13,08%. O simulador usa a tabela levantada à mão e avisa isso na tela; BA, AL e MT têm fontes divergentes.
 - **Capacidade não é produção.** A produção por usina não é pública; a ANP divulga só por estado. E a capacidade é só de etanol, sem o açúcar.
 - **Exportação por empresa é estimativa.** O Comex Stat não divulga exportação por empresa (sigilo fiscal), só por cidade da empresa exportadora. Quando a usina vende para uma trading, o valor cai na cidade da trading.
 - **Faturamento só de quem é companhia aberta na CVM.** A maioria das usinas é fechada.
